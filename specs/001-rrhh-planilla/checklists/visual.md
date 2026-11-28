@@ -35,6 +35,7 @@ Estado observable en `index.html:120-130`, sin cambios al texto histórico de es
 - `Vacaciones` (US7) y `Reportes` (US10) ya aparecen en el `role="tablist"` con `aria-label="Secciones de RRHH y Planilla"`.
 - `Planilla` y `Liquidaciones` están unificadas en una sola pestaña `Planilla y liquidaciones` (`data-rrhh-tab="liquidaciones"`, `aria-controls="rrhh-panel-liquidaciones"`); no hay pestañas superiores separadas para `Planilla` ni `Liquidaciones`.
 - `Asistencia` es la etiqueta visible de la pestaña interna `novedades` (`data-rrhh-tab="novedades"`, `aria-controls="rrhh-panel-novedades"`).
+- Las 10 pestañas son el inventario total de la navegación; cada rol ve solo las suyas según FR-114b.
 
 ## Contradicciones detectadas
 
