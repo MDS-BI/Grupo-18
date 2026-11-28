@@ -36,7 +36,7 @@ Incluye: fichas y catálogos; contratos con historial, vigencia y alertas; conju
 
 **2026-11-08 (clarify inicial)**:
 - Entidades RR.HH. definidas en 001 con detalle en `specs/001-rrhh-planilla/data-model.md`.
-- Sesión simulada con selector de rol, sin autenticación real ni credenciales.
+- Sesión simulada con inicio de sesión con rol y clave demo, sin autenticación real.
 - Parámetros legales cargados manualmente como conjuntos completos por mes/año; sin integración externa de indicadores.
 - Bitácora conservada durante la relación laboral y 6 años después del término (Ley 21.719).
 - Respaldo/restauración completa en JSON para mitigar pérdida de datos locales.
@@ -57,7 +57,7 @@ Incluye: fichas y catálogos; contratos con historial, vigencia y alertas; conju
 **Plataforma Objetivo**: Navegadores modernos de escritorio y móviles  
 **Tipo de Proyecto**: Aplicación web  
 **Objetivos de Rendimiento**: explicación por línea <1 s (SC-011); comprobante PDF <30 s (SC-012); cálculo de un período de hasta 500 trabajadores en 10 s o menos (SC-023); auditoría reconstruible en <5 min (SC-020); respaldo exportable y restaurable en <5 min (SC-022); y pruebas de acceso con al menos 95% de cumplimiento (SC-021)
-**Restricciones**: Huella mínima de librerías, despliegue simple, sin backend requerido; sesión simulada con selector de rol (sin autenticación real ni credenciales); conjuntos completos de parámetros legales cargados manualmente por mes/año; bitácora de solo inserción conservada durante la relación laboral y 6 años después del término; respaldo/restauración JSON sin sobrescribir ni eliminar registros previos de auditoría; configuración del módulo centralizada en `src/module-config.js`
+**Restricciones**: Huella mínima de librerías, despliegue simple, sin backend requerido; sesión simulada con inicio de sesión con rol y clave demo (sin autenticación real); conjuntos completos de parámetros legales cargados manualmente por mes/año; bitácora de solo inserción conservada durante la relación laboral y 6 años después del término; respaldo/restauración JSON sin sobrescribir ni eliminar registros previos de auditoría; configuración del módulo centralizada en `src/module-config.js`
 **Escala/Alcance**: módulo de RR.HH. y Planilla (US1–US12) para 1 empresa, hasta 500 trabajadores y 24 períodos de historia en el MVP
 
 ## UI/Presentación
@@ -141,7 +141,7 @@ src/
 ├── utils/
 │   └── sanitize.js     (escape/sanitización de HTML de los textos libres de RR.HH.)
 ├── components/
-│   ├── shell.js        (marco: barra superior y barra lateral de RR.HH.)
+│   ├── shell.js        (marco: pestañas superiores de RR.HH.)
 │   └── dashboard.js    (panel principal con alertas de RR.HH.)
 └── rrhh/               (módulo de RR.HH. y Planilla)
     ├── calculo/        (motor puro, esquema de parámetros, conjuntos por mes/año, RUT y redondeo)

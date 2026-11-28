@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-23.
 
-Alcance verificado: login, selección de representado y pestañas superiores del módulo RR.HH. (Resumen, Asistencia, Planilla, Períodos, Trabajadores, Contratos, Catálogos, Liquidaciones, Auditoría). Quedan fuera US7 Vacaciones, US8 Cargas familiares, US10 Reportes y la cobertura SC-030 completa de US1–US12, pendientes de sus historias.
+Alcance verificado: login, selección de representado y 10 pestañas superiores del módulo RR.HH. (Resumen, Trabajadores, Contratos, Catálogos, Asistencia, Períodos, Planilla y liquidaciones, Vacaciones, Reportes, Auditoría). Quedan fuera US8 Cargas familiares y la cobertura SC-030 completa de US1–US12, pendientes de sus historias.
 
 | Criterio FR-110 / SC-030 / SC-031 | Resultado | Evidencia |
 | --- | --- | --- |

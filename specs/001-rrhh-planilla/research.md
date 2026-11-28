@@ -13,7 +13,7 @@
 ## Decisiones adicionales
 
 - Se usará localStorage del navegador para la persistencia porque el módulo atiende a una sola empresa y no necesita almacenamiento del lado servidor.
-- La interfaz será una experiencia de página única con un panel principal de alertas y una barra lateral con las pantallas de RR.HH.
+- La interfaz será una experiencia de página única con un panel principal de alertas y pestañas superiores con las pantallas de RR.HH.
 - La aplicación favorecerá la mejora progresiva y los controles de formulario nativos accesibles sobre widgets personalizados complejos.
 - Cada Trabajador tiene un identificador público autogenerado (`entity_id`) que vincula sus contratos, novedades, liquidaciones y demás registros del módulo.
 - La generación de identidad, las marcas de tiempo y la integridad referencial residen en la capa de almacenamiento (`src/storage.js` y `src/rrhh/storage-rrhh.js`).
@@ -22,7 +22,7 @@
 
 ### Sesión simulada con selector de rol
 
-**Decisión**: La identidad se simula con un selector de rol en la interfaz (Administrador, Jefatura, Analista/Trabajador) y una sesión en memoria; no hay credenciales ni backend de autenticación.
+**Decisión**: La identidad se simula con inicio de sesión con rol y clave demo en la interfaz (Administrador, Jefatura, Analista/Trabajador) y una sesión en memoria; no hay backend de autenticación.
 
 **Justificación**: Permite demostrar permisos y auditoría sin introducir seguridad de servidor fuera del alcance del MVP.
 
