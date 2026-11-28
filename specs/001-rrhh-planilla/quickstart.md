@@ -28,7 +28,7 @@
 - Un período cerrado no permite registrar, editar, aprobar, rechazar ni recalcular.
 - Un conjunto de parámetros legales cargado para otro mes/año afecta solo a los períodos posteriores; el conjunto ya usado permanece bloqueado.
 - Un trabajador con liquidaciones aprobadas o pagadas no se elimina; solo se da de baja lógica.
-- Visibilidad por rol: la jefatura ve datos básicos y gestiona novedades de su equipo (incluidas licencias médicas sin diagnóstico clínico), pero tiene ocultos/bloqueados contratos, sueldos base y liquidaciones; el Trabajador (activo o desvinculado) solo ve sus propias liquidaciones de períodos cerrados. Cada consulta sensible, acceso denegado y cambio de rol queda auditado.
+- Visibilidad por rol: la jefatura ve datos básicos y gestiona novedades de su equipo (incluidas licencias médicas sin diagnóstico clínico), pero tiene ocultos/bloqueados contratos, sueldos base y liquidaciones; el Trabajador (activo o desvinculado) solo ve sus propias liquidaciones de períodos cerrados. Cada consulta sensible y acceso denegado queda auditado; el rol se elige al ingresar y, para usar otro rol, se cierra sesión y se ingresa de nuevo, sin auditoría de ingreso ni de salida en `src/app.js` ni en `src/rrhh/seguridad/session.js`.
 
 ### Validación de respaldo y restauración
 
@@ -41,7 +41,7 @@
 
 Fecha: 2026-11-23.
 
-- `npm run test:run`: 43 archivos y 339 pruebas aprobadas, incluyendo la suite
+- `npm run test:run`: 49 archivos y 402 pruebas aprobadas, incluyendo la suite
   de integración de US5 sin cambios en su contrato DOM/CSS.
 - US5: desglose por línea, panel explicativo, snapshot legal congelado, líneas
   manuales, modo de impresión limpia, cancelación de impresión y estados sin

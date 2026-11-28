@@ -56,6 +56,7 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 - [ ] T015 Implementar la carga, selección y bloqueo de un conjunto completo de parámetros por mes y año en `src/rrhh/calculo/parametros-mes.js`, usando el esquema de T014
 - [ ] T016 [P] Cargar datos semilla de catálogos, conceptos, parámetros y casos de referencia en `src/rrhh/data/seed.js`
 - [ ] T017 Implementar exportación/importación JSON versionada sin sobrescribir auditoría en `src/backup.js`
+  - Falta: no implementado en el código actual
 - [ ] T018 Implementar el marco de workspace RR.HH.-only sin barra lateral (pestañas superiores), router y pestaña **Resumen** en `src/rrhh/views/workspace.js`, `src/rrhh/views/rrhh-router.js` y `src/rrhh/views/resumen-view.js`
 - [ ] T019 Validar el flujo de inicio rápido de RR.HH. (login demo, representado, ficha, contrato, novedad) en `tests/integration/rrhh-quickstart.test.js`
 
@@ -179,6 +180,7 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 - [ ] T057 [US6] Aplicar visibilidad transversal y denegación sin filtrar contenido en `src/rrhh/seguridad/acceso-datos.js`
 - [ ] T058 [US6] Construir vista de consulta de bitácora en `src/rrhh/views/auditoria.js`
 - [ ] T059 [US6] Registrar exportación/importación y preservar auditoría previa en `src/backup.js`
+  - Falta: no implementado en el código actual
 
 **Checkpoint**: Gobierno de datos activo para todas las historias.
 
@@ -193,14 +195,20 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 ### Tests for User Story 12
 
 - [ ] T060 [P] [US12] Crear pruebas unitarias de conjunto mensual y validación en `tests/unit/rrhh-calculo-parametros.test.js`
+  - Falta: no implementado en el código actual
 - [ ] T061 [P] [US12] Crear prueba de integración de vigencia y congelamiento en `tests/integration/rrhh-parametros-vigencia.test.js`
+  - Falta: no implementado en el código actual
 
 ### Implementation for User Story 12
 
 - [ ] T062 [US12] Implementar servicios de carga y validación mensual en `src/rrhh/utils/parametros-service.js`
+  - Falta: no implementado en el código actual
 - [ ] T063 [P] [US12] Construir formulario de parámetros legales en `src/rrhh/components/parametros-form.js`
+  - Falta: no implementado en el código actual
 - [ ] T064 [US12] Construir vista de administración de parámetros en `src/rrhh/views/parametros.js`
+  - Falta: no implementado en el código actual
 - [ ] T065 [US12] Aplicar validación al crear/calcular períodos y auditar cargas en `src/rrhh/calculo/parametros-mes.js` y `src/rrhh/seguridad/auditoria.js`
+  - Falta: no implementado en el código actual
 
 **Checkpoint**: Todos los P1 funcionales y auditables.
 
@@ -334,13 +342,18 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 ### Tests for User Story 11
 
 - [ ] T097 [P] [US11] Crear pruebas unitarias de generación CSV en `tests/unit/rrhh-exportaciones.test.js`
+  - Falta: no implementado en el código actual
 - [ ] T098 [P] [US11] Crear prueba de integración de exportación desde período cerrado en `tests/integration/rrhh-exportaciones.test.js`
+  - Falta: no implementado en el código actual
 
 ### Implementation for User Story 11
 
 - [ ] T099 [US11] Implementar servicio de exportación con cuenta/centro de costo y nómina, usando `PERIODO.fechaPago`, en `src/rrhh/utils/exportaciones-service.js` (FR-104)
+  - Falta: no implementado en el código actual
 - [ ] T100 [US11] Agregar acciones de descarga en la vista de planilla en `src/rrhh/views/planilla.js`
+  - Falta: no implementado en el código actual
 - [ ] T101 [US11] Aplicar permisos y auditoría de exportación en `src/rrhh/seguridad/acceso-datos.js` y `src/rrhh/seguridad/auditoria.js`
+  - Falta: no implementado en el código actual
 
 **Checkpoint**: US11 independently functional.
 
@@ -355,14 +368,20 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 ### Tests for User Story 9
 
 - [ ] T102 [P] [US9] Crear pruebas unitarias del simulador en `tests/unit/rrhh-simulador.test.js`
+  - Falta: no implementado en el código actual
 - [ ] T103 [P] [US9] Crear prueba de integración sin persistencia en `tests/integration/rrhh-simulador.test.js`
+  - Falta: no implementado en el código actual
 
 ### Implementation for User Story 9
 
 - [ ] T104 [US9] Implementar simulación directa bruto→líquido en `src/rrhh/calculo/simulador.js`
+  - Falta: no implementado en el código actual
 - [ ] T105 [US9] Implementar búsqueda inversa líquido→bruto en `src/rrhh/calculo/simulador-inverso.js`
+  - Falta: no implementado en el código actual
 - [ ] T106 [P] [US9] Construir vista del simulador y copia de desglose en `src/rrhh/views/simulador.js` (FR-095/FR-096)
+  - Falta: no implementado en el código actual
 - [ ] T107 [US9] Integrar ruta, permisos y marca de simulación referencial en `src/rrhh/views/rrhh-router.js` y `src/rrhh/seguridad/acceso-datos.js`
+  - Falta: no implementado en el código actual
 
 **Checkpoint**: Todas las historias US1–US12 independently functional.
 
@@ -395,7 +414,7 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 
 - [X] T121 [P] [US6] Crear pruebas de contraseña oculta/visible, escritura con el control activado conservando foco y cursor, etiquetas accesibles, ocultamiento al cerrar sesión o tras intento rechazado y no registro en bitácora en `tests/unit/rrhh-password.test.js` y `tests/integration/login-flow.test.js` (FR-113, US6 escenarios 12–14)
 - [X] T124 [P] [US2] Crear pruebas de avisos del panel principal por rol (todos, jefatura sin alertas, Trabajador solo su resumen sin sueldo base, indefinido sin alerta, sin contrato y desvinculado histórico) en `tests/integration/rrhh-panel-principal.test.js` (FR-114, US2 escenarios 15–19)
-- [X] T126 [P] [US5] Crear prueba de que el Trabajador ve solo las pestañas "Resumen" y "Liquidaciones" y que "Resumen" muestra únicamente su contrato en `tests/integration/rrhh-asistencia-pestanas.test.js` (FR-114, US5 escenario 9, US6 escenario 16)
+- [X] T126 [P] [US5] Crear prueba de que el Trabajador ve las pestañas "Resumen", "Liquidaciones" y "Vacaciones" y que "Resumen" muestra únicamente su contrato en `tests/integration/rrhh-asistencia-pestanas.test.js` (FR-114, US5 escenario 9, US6 escenario 16)
 - [X] T129 [P] [US4] Crear prueba de que la liquidación se despliega justo debajo de la fila del Trabajador seleccionado en cálculo y se contrae la anterior en `tests/integration/rrhh-liquidacion-ciclo.test.js` (FR-115, US4 escenario 19)
 - [X] T130 [P] [US5] Crear prueba de "Ver liquidación" bajo la persona seleccionada, nunca al final del listado, con Trabajador solo suya y administrador/a o analista todas en `tests/integration/rrhh-ver-liquidacion.test.js` (FR-115, US5 escenarios 9–10)
 - [X] T134 [P] [US1] Crear prueba del botón "Registrar trabajador"/"Nuevo registro de catálogo" y panel lateral derecho con Guardar/Cancelar, edición, confirmación al cerrar con cambios y ancho completo en pantallas estrechas en `tests/integration/rrhh-panel-lateral-us1.test.js` (FR-116, US1 escenarios 14–15)
@@ -425,7 +444,7 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 - [X] T138 [P] [US2] Aplicar la paginación de T136 al historial de contratos en `src/rrhh/views/contratos-view.js` (FR-108)
 - [X] T139 [P] [US3] Aplicar la paginación de T136 al listado de Asistencia/novedades en `src/rrhh/views/novedades.js` (FR-108)
 - [X] T140 [P] [US5] Aplicar la paginación de T136 al listado de liquidaciones en `src/rrhh/views/liquidaciones.js` (FR-108)
-- [ ] T141 [P] [US7] Aplicar la paginación de T136 al listado de solicitudes de vacaciones en `src/rrhh/views/vacaciones.js` (FR-108). **Bloqueada por T076–T079: la vista `vacaciones.js` no existe.**
+- [ ] T141 [P] [US7] Aplicar la paginación de T136 al listado de solicitudes de vacaciones en `src/rrhh/views/vacaciones.js` (FR-108). **Evidencia: `createPagination` en `src/rrhh/views/vacaciones.js:241`.**
 - [X] T142 [P] [US8] Aplicar la paginación de T136 al listado de cargas familiares en `src/rrhh/views/cargas.js` (FR-108). **No aplica**: el apartado separado `cargas.js` fue eliminado; las cargas familiares se gestionan en la ficha del trabajador, sin listado independiente.
 - [X] T144 [P] Crear componente de avisos visibles de éxito/error, anunciados a lectores de pantalla, y mostrar cada error de validación junto al campo que lo causa en `src/rrhh/components/feedback.js` (FR-109)
 - [X] T145 [P] [US1] Aplicar el componente de T144 en formularios y listados de fichas y catálogos en `src/rrhh/views/trabajadores-view.js` y `src/rrhh/views/catalogos-view.js` (FR-109)
@@ -434,7 +453,7 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 - [X] T148 [P] [US4] Aplicar el componente de T144 en períodos, cálculo y cierre en `src/rrhh/views/periodos.js`, `src/rrhh/views/planilla.js` y `src/rrhh/components/calculo-resumen.js` (FR-109)
 - [X] T149 [P] [US5] Aplicar el componente de T144 en liquidaciones en `src/rrhh/views/liquidaciones.js` (FR-109)
 - [X] T150 [P] Aplicar la guía de estilo común (colores, tipografía, espaciados, título y acciones principales en la misma posición, fila de encabezado de tablas, sin textos cortados o desbordados y contraste WCAG 2.2 AA) y verificar la lista de chequeo visual de SC-030 en `src/styles.css` y `src/rrhh/views/` (FR-110, SC-030)
-- [ ] T151 [P] [US10] Agregar un gráfico de barras simple con los mismos datos de cada tabla de reporte, con título y descripción accesibles, en `src/rrhh/components/grafico-reporte.js` y `src/rrhh/views/reportes.js` (FR-111). **Bloqueada por T092/T095: la vista `reportes.js` no existe.**
+- [ ] T151 [P] [US10] Agregar un gráfico de barras simple con los mismos datos de cada tabla de reporte, con título y descripción accesibles, en `src/rrhh/components/grafico-reporte.js` y `src/rrhh/views/reportes.js` (FR-111). **Evidencia: `renderGraficoReporte` en `src/rrhh/views/reportes.js:185`.**
 - [X] T152 [P] Verificar que todas las pantallas de RR.HH. se muestran completas y operables entre 768 px y 1920 px sin desplazamiento horizontal de la página, permitiendo scroll interno solo en tablas anchas, en `src/styles.css` y `tests/integration/workspace-shell.test.js` (SC-031)
 - [X] T153 [P] [US3] Renombrar el rótulo de la pestaña superior de "Novedades" a "Asistencia" en `src/rrhh/views/workspace.js` y `src/rrhh/views/rrhh-router.js`, manteniendo "novedades" como término del dominio (US3 escenario 18)
 - [X] T160 [P] [US6] Extender y centrar el selector del Trabajador representado en `index.html` y `src/styles.css`, ocupando todo el ancho disponible con la acción "Continuar" alineada a la derecha (FR-110, US6 escenario 17)

@@ -18,7 +18,7 @@ El plan cubre la especificación vigente completa:
 - **US3 – Novedades y aprobación (FR-074–FR-078)**: tipos (horas extra, licencia médica, ausencia), asociación a trabajador/período activo, split atómico por meses, estados (pendiente, aprobada, rechazada, anulada), licencia médica sin diagnóstico clínico, bloqueo en períodos cerrados, segregación de funciones (jefatura no aprueba lo que registra; analista registra/ve pero no aprueba ni rechaza; solo Pendientes se editan/anulan y las Aprobadas/Rechazadas no se modifican), validación de superposición de licencias/ausencias, tope de horas extra con justificación escrita, motivo obligatorio de rechazo y auditoría.
 - **US4 – Períodos y cálculo (FR-079–FR-084)**: creación de período único con parámetros legales obligatorios (estado inicial abierto), cálculo con cualquier contrato cuya vigencia comprenda al menos un día del período (incluidos terminados/vencidos con vigencia en el período y cálculo proporcional) y novedades aprobadas, resumen de liquidaciones generadas y Trabajadores excluidos con motivo, estados Abierto/Calculado/Cerrado con recálculo idempotente y desactualización por cambios posteriores, cierre con congelamiento de parámetros y registro de quién/cuándo, prohibiciones de cierre/reapertura/modificación según reglas, y redondeo por línea al peso con totales por suma de líneas.
 - **US5 – Explicación e impresión de liquidaciones (FR-040–FR-050)**: explicación por línea (base, tasa/factor, fórmula, parámetro legal y vigencia) coherente con borrador/cerrado y valores congelados, indicación de carencia de fórmula/parámetro, comprobante imprimible/guardable en PDF (carta/A4, máximo dos páginas) sin mutar contenido, con datos requeridos (incluida identificación de la empresa emisora) y respeto de permisos.
-- **US6 – Seguridad, roles y gobierno de datos (FR-051–FR-060, FR-085–FR-087)**: sesión simulada con selector de rol (administrador/a de RR.HH., analista de remuneraciones, jefatura, Trabajador), permisos y visibilidad por rol (jefatura limitada a los datos básicos de su equipo: nombre, código, cargo, departamento, centro de costo y estado laboral), cambio de rol en sesión activa, denegación sin revelar contenido protegido, restricciones también para parámetros legales y respaldo, bitácora de auditoría de solo inserción con retención, filtros de consulta, registro de intentos denegados y respaldo/restauración JSON que preserva la auditoría previa.
+- **US6 – Seguridad, roles y gobierno de datos (FR-051–FR-060, FR-085–FR-087)**: sesión simulada con selector de rol (administrador/a de RR.HH., analista de remuneraciones, jefatura, Trabajador), permisos y visibilidad por rol (jefatura limitada a los datos básicos de su equipo: nombre, código, cargo, departamento, centro de costo y estado laboral), rol elegido al ingresar y, para usar otro rol, cierre de sesión e ingreso de nuevo (`src/app.js:194`, `src/app.js:269`), denegación sin revelar contenido protegido, restricciones también para parámetros legales y respaldo, bitácora de auditoría de solo inserción con retención, filtros de consulta, registro de intentos denegados, sin auditoría de ingreso ni de salida en `src/app.js` ni en `src/rrhh/seguridad/session.js`, y respaldo/restauración JSON que preserva la auditoría previa.
 - **US7 – Vacaciones y feriados (FR-088–FR-091)**: solicitudes de vacaciones en días hábiles, descuento de saldo y recálculo cuando se agrega un feriado en el rango, con auditoría.
 - **US8 – Cargas familiares y asignación familiar (FR-092–FR-094)**: cargas con RUT vigente único, aviso de edad límite y cálculo por tramos vigentes.
 - **US9 – Simulador de sueldo (FR-095–FR-096)**: simulaciones líquido↔bruto referenciales, sin crear ni modificar registros.
@@ -42,7 +42,7 @@ Incluye: fichas y catálogos; contratos con historial, vigencia y alertas; conju
 - Respaldo/restauración completa en JSON para mitigar pérdida de datos locales.
 
 **2026-11-16 (alineación con spec vigente, FR-040–FR-107, SC-011–SC-029)**:
-- **FR-085–FR-087 (US6)**: el plan incorpora explícitamente permisos detallados por rol (administrador/a de RR.HH., analista de remuneraciones, jefatura, Trabajador), cambio de rol en sesión activa con aplicación inmediata, reselección de representado cuando corresponda y registro en bitácora, y consulta de bitácora exclusiva del administrador/a de RR.HH.
+- **FR-085–FR-087 (US6)**: el plan incorpora explícitamente permisos detallados por rol (administrador/a de RR.HH., analista de remuneraciones, jefatura, Trabajador), rol elegido al ingresar y, para usar otro rol, cierre de sesión e ingreso de nuevo (`src/app.js:194`, `src/app.js:269`), sin cambio de rol en caliente ni reselección/autorregistro en bitácora (`src/rrhh/seguridad/session.js:89-105`), y consulta de bitácora exclusiva del administrador/a de RR.HH.
 - **Bitácora inmutable y respaldo JSON (FR-056, FR-060)**: exportación e importación de respaldo se registran en la bitácora de auditoría. Al importar un respaldo, el sistema **nunca** sobrescribe ni elimina los registros previos de la bitácora (se preserva la trazabilidad de solo inserción); la restauración de datos operativos se realiza de forma controlada y validada sin comprometer la inmutabilidad histórica de auditoría.
 - **Visibilidad transversal por rol (US6, FR-048/FR-049/FR-052/FR-054)** en listados, detalles, búsquedas y vistas imprimibles: la jefatura ve de su equipo únicamente los datos básicos (nombre, código, cargo, departamento, centro de costo y estado laboral) y gestiona sus novedades (incluidas licencias médicas sin diagnóstico clínico), pudiendo aprobar/rechazar las que no haya registrado ella misma, pero tiene ocultos o bloqueados contratos, sueldos base y liquidaciones y no opera sobre Trabajadores ajenos a su equipo; el Trabajador (activo o desvinculado) solo accede a sus propias liquidaciones de períodos cerrados (históricas incluidas), sin operar otras funciones. Las restricciones se aplican en interfaz y capa de datos, también para la carga de parámetros legales y el respaldo, y las denegaciones no revelan contenido protegido.
 - **Auditoría y parámetros como núcleo fundacional (I6, FR-055/FR-056/FR-058/FR-079)**: el núcleo append-only de auditoría (`src/rrhh/seguridad/auditoria.js`), el esquema/validación (`src/rrhh/calculo/parametros.js`, T014) y la carga/selección/bloqueo de conjuntos completos por mes/año (`src/rrhh/calculo/parametros-mes.js`, T015) se implementan antes de las historias de usuario, porque US1–US4 y US12 los consumen. La auditoría rechaza edición/eliminación, aborta la operación si no puede escribirse y conserva 6 años; los parámetros permiten validar contratos desde US2 sin esperar a US4.
@@ -59,6 +59,31 @@ Incluye: fichas y catálogos; contratos con historial, vigencia y alertas; conju
 **Objetivos de Rendimiento**: explicación por línea <1 s (SC-011); comprobante PDF <30 s (SC-012); cálculo de un período de hasta 500 trabajadores en 10 s o menos (SC-023); auditoría reconstruible en <5 min (SC-020); respaldo exportable y restaurable en <5 min (SC-022); y pruebas de acceso con al menos 95% de cumplimiento (SC-021)
 **Restricciones**: Huella mínima de librerías, despliegue simple, sin backend requerido; sesión simulada con selector de rol (sin autenticación real ni credenciales); conjuntos completos de parámetros legales cargados manualmente por mes/año; bitácora de solo inserción conservada durante la relación laboral y 6 años después del término; respaldo/restauración JSON sin sobrescribir ni eliminar registros previos de auditoría; configuración del módulo centralizada en `src/module-config.js`
 **Escala/Alcance**: módulo de RR.HH. y Planilla (US1–US12) para 1 empresa, hasta 500 trabajadores y 24 períodos de historia en el MVP
+
+## UI/Presentación
+
+Estado actual del workspace RR.HH.-only, derivado de `index.html`, `src/module-config.js` y `src/styles.css`.
+
+- **Acento y configuración**: `src/module-config.js:34` define `theme.accentColor: '#0f766e'`; `src/module-config.js:35` fija `rrhh.label = 'RRHH / Planilla'`, `roleSelector: true` y `only: true`.
+- **Puntos de corte responsive** declarados en `src/styles.css`:
+  - `max-width: 1020px`: `.management-grid` pasa a una sola columna (`src/styles.css:694`).
+  - `max-width: 900px`: `.rrhh-split` pasa a `minmax(0, 1fr)` (`src/styles.css:1067`).
+  - `max-width: 768px`: `.view-header` permite envoltura y `.hero-badge` puede romperse en varias líneas (`src/styles.css:700`).
+  - `max-width: 760px`: `.topbar` reduce padding, se oculta `.brand-tagline`, el workspace queda en `68px minmax(0, 1fr)`, `.nav-label` se oculta para lectores de pantalla, se oculta `.sidebar-footer`, `.main-content` usa `22px 16px 42px`, `.hero` pasa a columna y `.field-grid`, `.custom-fields` y `.search-results` pasan a una columna (`src/styles.css:713`).
+  - `max-width: 640px`: `.rrhh-worker-summary__header` pasa a columna y `table.rrhh-resumen-table th` usa `width: 50%` (`src/styles.css:1047`).
+  - `prefers-reduced-motion: reduce`: se anulan `transition` y `animation` en todos los elementos (`src/styles.css:767`).
+- **Host de impresión limpia**: `@media print` define `@page { size: letter portrait; margin: 8mm; }` (`src/styles.css:1547`). Con `body.print-clean`, `.print-clean .app-shell` se oculta y `#rrhh-print-host` se muestra como bloque a ancho completo sin padding/margen (`src/styles.css:1574-1589`). También se ocultan topbar, sidebar, navegación, pestañas, toolbar, acciones de fila, encabezados de sección, botones, campos de formulario, feedback de liquidaciones y lista de liquidaciones; los bloques `.liq-line`, `.liq-group`, `.liq-header`, `.liq-totals`, `.liq-explanation-body` y `.liq-meta-block` evitan cortes de página (`src/styles.css:1553-1655`).
+- **Vistas con paginación de 25 filas**: `src/rrhh/components/pagination.js:6` fija `PAGE_SIZE = 25`; `paginateRows()` rebanza las filas y `createPagination()` conserva el estado de búsqueda/filtro del llamador. Las vistas/componentes que la usan son:
+  - `src/rrhh/views/liquidaciones.js:103`
+  - `src/rrhh/views/auditoria.js:94`
+  - `src/rrhh/views/novedades.js:175`
+  - `src/rrhh/views/planilla.js:139`
+  - `src/rrhh/views/contratos-view.js:199`
+  - `src/rrhh/views/catalogos-view.js:272`
+  - `src/rrhh/views/trabajadores-view.js:193`
+  - `src/rrhh/views/vacaciones.js:241`
+  - `src/rrhh/components/registro-asistencia.js:141`
+  - El componente genera `<nav>` con `aria-label="Paginación de resultados"`, botones `Anterior`/`Siguiente` y estado accesible `Página ${page} de ${pages} · ${total} registro(s)` (`src/rrhh/components/pagination.js:18-21,54-59`).
 
 ## Verificación de la Constitución
 
@@ -317,3 +342,17 @@ Las decisiones se registran como *issues* de GitHub (una por decisión de diseñ
 ### A.9 Fuentes de los parámetros legales
 
 Ley 21.830 (ingreso mínimo), Superintendencia de Pensiones (tope imponible, reforma Ley 21.735), Ley 21.561 (jornada de 40 horas), Ley 21.719 (protección de datos personales), Código del Trabajo (arts. 19, 31, 32, 47, 50, 58, 159–161), SII (tramos del impuesto único). Los valores se verifican en Previred y el SII antes de la demo.
+
+## Apéndice B — Utilidades de formato (`src/utils/format.js`)
+
+Comportamiento vigente de las funciones puras de formato usadas por la interfaz:
+
+| Utilidad | Entrada | Salida / regla exacta |
+|---|---|---|
+| `formatMoney(value)` (`src/utils/format.js:2-9`) | `Number(value)` | Devuelve `—` si no es finito; redondea con `Math.round`, usa `-` delante de `$` para negativos, agrupa miles con `.` y devuelve `${sign}$${digits}` (p. ej., `$1.200.000`). |
+| `formatDate(value)` (`src/utils/format.js:12-18`) | ISO `YYYY-MM-DD`, `Date` u otro valor | Devuelve `—` para valores vacíos o no parseables; para `Date` usa `toISOString().slice(0, 10)`; para texto aplica `/^(\d{4})-(\d{2})-(\d{2})/` y devuelve `dd/mm/yyyy`. |
+| `trimDecimal(value)` (`src/utils/format.js:20-25`) | Número ya validado como finito | Aplica `toFixed(2)`, elimina ceros finales y reemplaza `.` por `,`; se usa internamente por porcentajes y factores. |
+| `formatPercent(value)` (`src/utils/format.js:28-32`) | Fracción, p. ej. `0.105` | Devuelve `—` si no es finito; multiplica por 100 y aplica `trimDecimal`, p. ej. `10,5%`. |
+| `formatFactor(value)` (`src/utils/format.js:35-39`) | Factor, p. ej. `1.5` | Devuelve `—` si no es finito; aplica `trimDecimal`, p. ej. `1,5`. |
+
+Estas utilidades no mutan los datos ni dependen de `Intl`; centralizan el formato chileno de moneda, fecha, porcentaje y factor para que tablas, liquidaciones y comprobantes imprimibles usen presentación consistente.

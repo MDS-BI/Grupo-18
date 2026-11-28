@@ -16,3 +16,27 @@ Alcance verificado: login, selección de representado y pestañas superiores del
 | Paginación de 25 filas con foco y estado accesible | OK | `src/rrhh/components/pagination.js`, tests unitarios y de integración |
 
 Verificación ejecutada desde la raíz del repositorio: `npm run test:run`, `npm run lint`, `npm run format:check` y `npm run build`, todos en verde.
+
+## Pestañas superiores actuales (10)
+
+Estado observable en `index.html:120-130`, sin cambios al texto histórico de este checklist:
+
+1. Resumen (`data-rrhh-tab="resumen"`)
+2. Trabajadores (`data-rrhh-tab="trabajadores"`)
+3. Contratos (`data-rrhh-tab="contratos"`)
+4. Catálogos (`data-rrhh-tab="catalogos"`)
+5. Asistencia (`data-rrhh-tab="novedades"`)
+6. Períodos (`data-rrhh-tab="periodos"`)
+7. Planilla y liquidaciones (`data-rrhh-tab="liquidaciones"`)
+8. Vacaciones (`data-rrhh-tab="vacaciones"`)
+9. Reportes (`data-rrhh-tab="reportes"`)
+10. Auditoría (`data-rrhh-tab="auditoria"`)
+
+- `Vacaciones` (US7) y `Reportes` (US10) ya aparecen en el `role="tablist"` con `aria-label="Secciones de RRHH y Planilla"`.
+- `Planilla` y `Liquidaciones` están unificadas en una sola pestaña `Planilla y liquidaciones` (`data-rrhh-tab="liquidaciones"`, `aria-controls="rrhh-panel-liquidaciones"`); no hay pestañas superiores separadas para `Planilla` ni `Liquidaciones`.
+- `Asistencia` es la etiqueta visible de la pestaña interna `novedades` (`data-rrhh-tab="novedades"`, `aria-controls="rrhh-panel-novedades"`).
+
+## Contradicciones detectadas
+
+- **DC-VIS-001**: el texto histórico de este checklist declara 9 pestañas y describe `Planilla` y `Liquidaciones` por separado; el código actual tiene 10 pestañas y las unifica en `Planilla y liquidaciones` (`index.html:120-130`).
+- **DC-VIS-002**: el texto histórico dice que `US7 Vacaciones` y `US10 Reportes` quedan fuera de la verificación; el código actual ya expone ambas pestañas (`index.html:128-129`).

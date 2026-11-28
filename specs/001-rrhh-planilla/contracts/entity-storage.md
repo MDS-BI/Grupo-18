@@ -63,6 +63,14 @@ Las demás tablas del módulo usan las mismas garantías de identidad, marcas de
 - Una carga familiar con RUT duplicado vigente se rechaza; las cargas que alcanzan la edad límite generan aviso con 30 días de anticipación (US8).
 - Las exportaciones CSV solo se permiten desde períodos cerrados, no mutan registros y dejan registro en auditoría (US11).
 
+### Eliminación por la vía genérica
+
+La vía genérica de `src/storage.js` rechaza la eliminación de registros que pertenecen al módulo RR.HH.; desde esa pantalla no se eliminan ni en cascada. El error se lanza con el código en `error.code`:
+
+- `deleteEntity(id)` lanza `TRABAJADOR_RRHH_NO_ELIMINABLE` cuando la entidad detectada es un Trabajador (`isTrabajadorEntity`), con el mensaje `Los Trabajadores se gestionan en RR.HH. y no se eliminan desde la pantalla genérica.`
+- `deleteEntity(id)` lanza `LIQUIDACION_RRHH_NO_ELIMINABLE` cuando el `id` corresponde a una Liquidación (`isLiquidacionRecord`) aunque ya no exista la ficha genérica; `deleteDocument(id)` lanza el mismo código cuando el documento es una Liquidación (`isLiquidacionDocument`) o cuando el `id` se reconoce como liquidación, con el mensaje `Las Liquidaciones se gestionan en RR.HH. y no se eliminan desde la pantalla genérica.`
+- La baja de Trabajadores y el ciclo de vida de Liquidaciones se gestionan en los servicios de RR.HH. (`desactivarTrabajador`, `cambiarEstadoLiquidacion`), no mediante `deleteEntity` ni `deleteDocument`.
+
 ## Contrato de Respaldo y Restauración
 
 La exportación y restauración cubre todo el espacio de trabajo (claves `erp_base_module:*` y `erp_rrhh:*`) en un único documento JSON versionado.
@@ -121,3 +129,7 @@ La suma de `total` debe cuadrar con el total de liquidaciones del período (FR-1
 | `fecha_pago` | `PERIODO.fechaPago` |
 
 Si falta `banco`, `cuenta` o `fecha_pago`, la exportación se bloquea, indica el dato ausente y no descarga archivos (FR-104).
+
+## Contradicciones detectadas
+
+- DC-ES-001: el invariante "La eliminación de un trabajador sin liquidaciones cerradas elimina en cascada contratos, novedades y liquidaciones" no se modifica, pero `src/storage.js` ya no implementa esa cascada desde la vía genérica: `deleteEntity(id)` y `deleteDocument(id)` rechazan con `TRABAJADOR_RRHH_NO_ELIMINABLE` y `LIQUIDACION_RRHH_NO_ELIMINABLE`. La baja lógica de Trabajadores y el cambio de estado de Liquidaciones siguen siendo la vía RR.HH.
