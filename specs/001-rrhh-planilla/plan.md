@@ -64,6 +64,9 @@ Incluye: fichas y catálogos; contratos con historial, vigencia y alertas; conju
 
 Estado actual del workspace RR.HH.-only, derivado de `index.html`, `src/module-config.js` y `src/styles.css`.
 
+- **Arranque**: `index.html:209` carga `/src/main.js` como módulo (`<script type="module" src="/src/main.js">`). `src/main.js:1-5` importa `boot` desde `./app.js` e invoca `boot({ exclusive: true })` al cargar; el `catch` solo registra el error en consola. Sin esa invocación, la página queda en blanco.
+- **Orden de ejecución** (`src/app.js:328-353`): tras `clearCorruptedStorage()`, `boot()` espera `loadModuleConfig()` y delega en `initApp()`; este aplica la configuración del módulo (`setActiveConfig()`/`getConfig()`), el tema (`applyTheme()`), los datos de prueba (`ensureSeedOnFirstBoot()`), enlaza eventos (`bindEvents()`), consulta la sesión (`showConfigErrors()`, `updateUserBadge()`, `updateSeedControl()`, `getViewer()`) y dibuja la pantalla: sin rol, `showSection('login')`; con representado pendiente, `showRepresentadoScreen()`; en los demás casos, `showSection('rrhh')` y `renderRrhh('resumen')`.
+
 - **Acento y configuración**: `src/module-config.js:34` define `theme.accentColor: '#0f766e'`; `src/module-config.js:35` fija `rrhh.label = 'RRHH / Planilla'`, `roleSelector: true` y `only: true`.
 - **Puntos de corte responsive** declarados en `src/styles.css`:
   - `max-width: 1020px`: `.management-grid` pasa a una sola columna (`src/styles.css:694`).
@@ -133,6 +136,7 @@ specs/001-rrhh-planilla/
 ```text
 src/
 ├── main.js
+│   (arranque: index.html:209 carga /src/main.js como módulo; main.js:3 invoca boot() al cargar para dibujar la pantalla)
 ├── styles.css
 ├── storage.js
 ├── app.js

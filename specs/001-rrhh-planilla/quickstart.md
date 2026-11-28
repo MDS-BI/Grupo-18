@@ -23,6 +23,7 @@
 
 ### Validación de RR.HH.
 
+- Al abrir la aplicación aparece la pantalla de ingreso y no una página en blanco; una página en blanco indica que el arranque desde `main.js` no se ejecutó.
 - Una liquidación no se genera para un trabajador sin contrato vigente en el período.
 - Solo las novedades aprobadas se incluyen en el cálculo; las pendientes o rechazadas se excluyen con aviso.
 - Un período cerrado no permite registrar, editar, aprobar, rechazar ni recalcular.
