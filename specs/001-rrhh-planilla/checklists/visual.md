@@ -8,7 +8,7 @@ Alcance verificado: login, selección de representado y 10 pestañas superiores 
 | --- | --- | --- |
 | Colores del tema común, sin variables `--color-*` sin definir | OK | `src/styles.css`, `src/components/shell.js`, `tests/integration/workspace-shell.test.js` |
 | Contraste AA del acento configurable frente a texto blanco | OK | `src/module-config.js`, `tests/unit/module-config.test.js` |
-| Tipografía y espaciados consistentes; sin textos cortados | OK | `src/styles.css`, revisión de las 9 pestañas |
+| Tipografía y espaciados consistentes; sin textos cortados | OK | `src/styles.css`, revisión de las 10 pestañas |
 | Título y acción principal en la misma posición en pantallas con alta | OK | `.rrhh-section-header` + `.rrhh-primary-action`, `tests/integration/rrhh-panel-lateral-us1.test.js` |
 | Fila de encabezado de tablas y grillas | OK | `src/rrhh/views/`, grillas `.rrhh-table-row` |
 | Sin desplazamiento horizontal de página entre 768 px y 1920 px | OK | `.rrhh-list-container` con `overflow-x:auto`, `tests/integration/workspace-shell.test.js` |
