@@ -36,6 +36,7 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 - [X] T004 [P] Declarar la configuración RR.HH. (nombre del módulo, etiquetas de Trabajador, Contrato, Novedad y Liquidación, y datos de la empresa emisora) en `src/module-config.js`
 - [X] T005 Implementar el arranque de la aplicación y los estilos globales en `src/main.js` y `src/styles.css`
   - Verificación: al abrir la página, main.js invoca la función de inicio y aparece la pantalla de ingreso; una página en blanco indica que el arranque no se ejecuta
+  - Verificación: la pantalla de ingreso coincide con FR-051a y FR-113b (un solo ojo de ícono)
 - [X] T006 Verificar el documento de entrada y el montaje del workspace en `index.html`
 
 ---

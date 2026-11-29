@@ -60,3 +60,18 @@ Notas:
 - **DC-VIS-002 (resuelto)**: el texto histórico decía que US7 Vacaciones y US10 Reportes quedaban fuera; el código actual ya expone ambas pestañas (`index.html:128-129`).
 - **DC-VIS-003 (resuelto)**: la cantidad correcta de pestañas para Jefatura es 8, no 7; Períodos y Auditoría están ocultos para ese rol (`src/rrhh/views/workspace.js:151-188`).
 - **DC-VIS-004 (resuelto)**: US8 no queda fuera; las cargas familiares se gestionan dentro de la ficha del Trabajador (`src/rrhh/views/trabajadores-view.js` y componentes de ficha).
+
+## Revisión visual: ingreso y selección de persona representada (FR-051a, FR-051b, FR-113b)
+
+Verificado contra el código vigente (`index.html`, `src/app.js`, `src/styles.css` y `src/rrhh/components/password-toggle.js`); sirve como guía para comparar la reimplementación.
+
+- [X] Encabezado superior izquierdo "Recursos Humanos y Planilla" con la línea "Espacio de trabajo RR.HH." (visible como "ESPACIO DE TRABAJO RR.HH." por `text-transform: uppercase`).
+- [X] Pantalla de ingreso centrada: `.hero` y `#login-form` comparten `width: min(100%, 420px)` y están centrados en `#view-login` (FR-110a); la tarjeta del formulario es blanca (`--surface: #ffffff`).
+- [X] Textos del ingreso: etiqueta "Acceso" (visible "ACCESO"), título "Iniciar sesión", subtítulo "Ingrese rol y clave demo para continuar.", campos "Rol *" y "Clave *", línea "Demo: administrador/admin123, analista/analista123, jefatura/jefatura123, trabajador/trabajador123" y botón "Entrar" alineado a la derecha al pie de la tarjeta.
+- [X] Desplegable "Rol *" con las cuatro opciones exactas: "Administrador/a de RR.HH.", "Analista de remuneraciones", "Jefatura" y "Trabajador".
+- [X] Botón "Entrar" y botón "Continuar" con `.button-primary` sobre el acento configurado `#0f766e` (verde petróleo), sin botones de otro color en la acción principal.
+- [X] Campo "Clave *": un solo control de visibilidad, el botón `#login-password-toggle` a la derecha y de la misma altura; sin texto visible "Mostrar contraseña" (solo `aria-label`/`title`), con glifo `👁` oculto y `🙈` visible, y sin segundo ojo nativo en `input[type='password']::-ms-reveal` / `::-ms-clear`.
+- [X] Pantalla "Seleccionar persona representada": etiqueta "Representación" (visible "REPRESENTACIÓN"), título "Seleccionar persona representada", campo "Trabajador *" con la opción inicial "Seleccione..." y opciones con formato "Nombre Apellidos (TR-001)" en orden alfabético, y botón "Continuar" a la derecha.
+- [X] Texto de ayuda de Jefatura: "En Jefatura seleccione su propia ficha de jefe/a para cargar su equipo a cargo."; el marcado inicial "Elija el trabajador correspondiente." es reemplazado por `showRepresentadoScreen()`.
+- [X] Barra superior de la pantalla de representación: insignia del rol (por ejemplo "Jefatura", visible "JEFATURA") y botón "Cerrar sesión".
+- [X] Selector de representado extendido y centrado en el área principal, sin recuadro estrecho, sin desplazamiento horizontal entre 768 px y 1920 px (FR-110, SC-031).
