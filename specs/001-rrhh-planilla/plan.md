@@ -122,43 +122,123 @@ Antes de las historias de usuario se implementan el núcleo append-only de audit
 
 ```text
 specs/001-rrhh-planilla/
-├── plan.md
+├── spec.md               (historias, requisitos y criterios)
+├── plan.md               (este plan)
 ├── research.md
 ├── data-model.md
 ├── quickstart.md
+├── design-system.md      (tokens, estructura de pantalla y componentes con valores concretos)
+├── test-plan.md          (catálogo de pruebas: 49 archivos y 402 casos)
+├── ui/                   (capturas de referencia de cada pantalla a 1280 px)
 ├── contracts/
 │   └── entity-storage.md
+├── checklists/
 └── tasks.md
 ```
 
 ### Código Fuente (raíz del repositorio)
 
+Cada archivo listado debe existir en una implementación regenerada; las pruebas que los ejercitan están en `test-plan.md` y el aspecto visual en `design-system.md`.
+
 ```text
+index.html                         (barra superior, inicio de sesión, selección de representado, pestañas y paneles de RR.HH.; carga /src/main.js)
+vitest.config.mjs                  (Vitest + jsdom, sin paralelismo entre archivos, setup común)
+eslint.config.js · .prettierrc.json (calidad: npm run lint y npm run format:check)
 src/
-├── main.js
-│   (arranque: index.html:209 carga /src/main.js como módulo; main.js:3 invoca boot() al cargar para dibujar la pantalla)
-├── styles.css
-├── storage.js
-├── app.js
-├── module-config.js
+├── main.js                        (arranque: boot({ exclusive: true }))
+├── app.js                         (boot e initApp: tema, datos de prueba, inicio de sesión, representado y pestañas)
+├── module-config.js               (perfil del módulo: nombre, etiquetas, acento #0f766e, bloque rrhh y empresa emisora)
+├── storage.js                     (almacenamiento común en localStorage: fichas en erp_base_module:entities, validaciones)
+├── styles.css                     (hoja de estilos única; ver design-system.md)
 ├── utils/
+│   └── format.js                  (formato de pesos chilenos, fechas y porcentajes; Apéndice B)
 ├── components/
-│   ├── shell.js        (marco: pestañas superiores de RR.HH.)
-│   └── dashboard.js    (panel principal con alertas de RR.HH.)
-└── rrhh/               (módulo de RR.HH. y Planilla)
-    ├── calculo/        (motor puro, esquema y tramos de parámetros vigentes por fecha, RUT y redondeo)
-    ├── components/     (trabajador, contrato, novedad, línea explicativa, paginación, selector de rol y contraseña)
-    ├── seguridad/      (roles, sesión, permisos/visibilidad y auditoría append-only)
-    ├── utils/          (servicios de trabajadores/catálogos, contratos, novedades, períodos, liquidaciones, parámetros, asistencia y reportes)
-    └── views/          (trabajadores, catálogos, contratos, novedades, períodos/planilla, liquidaciones/impresión, asistencia, vacaciones, reportes, auditoría y router; sin vistas de simulador/parámetros/exportaciones)
+│   └── shell.js                   (marca, monograma del logo e identidad de la barra superior)
+└── rrhh/
+    ├── storage-rrhh.js            (tablas erp_rrhh:<tabla>: leer, insertar, actualizar, eliminar)
+    ├── calculo/
+    │   ├── README.md              (notas del motor)
+    │   ├── motor.js               (motor puro de planilla, pasos 1–14, incluida la asignación familiar)
+    │   ├── parametros.js          (parámetros legales y tramos de impuesto y de asignación familiar por vigencia)
+    │   ├── estadisticas.js        (mediana, variación y brecha porcentual para reportes)
+    │   └── rut.js                 (RUT chileno: limpieza, dígito verificador módulo 11, formato)
+    ├── data/
+    │   └── seed.js                (datos de prueba: 12 trabajadores, contratos, novedades, períodos, liquidaciones, feriados, cargas y vacaciones)
+    ├── seguridad/
+    │   ├── auth.js                (claves demo y autenticación simulada en sessionStorage)
+    │   ├── session.js             (sesión: rol, usuario, representado y equipo)
+    │   ├── roles.js               (matriz de permisos por rol)
+    │   ├── acceso-datos.js        (datos sensibles: enmascarado, acceso y consulta auditada)
+    │   └── auditoria.js           (bitácora de solo inserción)
+    ├── utils/
+    │   ├── trabajadores-service.js   (fichas, búsqueda, género sensible, desvinculación)
+    │   ├── catalogos-service.js      (cargos, departamentos y centros de costo)
+    │   ├── jefatura.js               (equipo de cada jefatura y jefatura directa)
+    │   ├── contratos-service.js      (contratos, vigencias, cambios de sueldo, término)
+    │   ├── alertas-service.js        (contratos por vencer y vencidos)
+    │   ├── novedades-data.js         (tipos, unidades, estados y validación de novedades)
+    │   ├── novedades-privacidad.js   (sin datos clínicos en licencias, Ley 21.719)
+    │   ├── novedades-aprobacion.js   (permisos y transiciones de aprobación)
+    │   ├── novedades-service.js      (registro por mes, superposición, licencias que continúan en meses futuros)
+    │   ├── asistencia-registro.js    (registro consultable de asistencia, totales y CSV)
+    │   ├── periodos.js               (modelo y rango de un período AAAA-MM)
+    │   ├── periodos-service.js       (abrir, cerrar y congelar períodos; sin períodos futuros a mano)
+    │   ├── parametros-service.js     (parámetros y tramos persistidos y vigentes por fecha)
+    │   ├── conceptos-service.js      (conceptos de remuneración y su sensibilidad)
+    │   ├── liquidacion-calculo.js    (cálculo de una liquidación con parámetros congelados)
+    │   ├── liquidacion-data.js       (líneas, totales, explicación de cada línea)
+    │   ├── liquidacion-estados.js    (ciclo de vida: borrador, calculada, aprobada, pagada, anulada)
+    │   ├── liquidacion-service.js    (cálculo masivo del período, guardado y cambios de estado)
+    │   ├── costo-empleador.js        (resumen de costo empleador)
+    │   ├── empresa.js                (datos de la empresa emisora del comprobante)
+    │   ├── fechas.js                 (fechas ISO: hoy local, sumar días/meses/años, meses completos)
+    │   ├── limites-fechas.js         (reglas de fechas con sentido para servicios y selectores)
+    │   ├── vacaciones-service.js     (saldo, días hábiles, solicitudes, aprobación, alertas)
+    │   ├── feriados-service.js       (calendario de feriados)
+    │   ├── cargas-service.js         (cargas familiares, edad límite, conteo para asignación)
+    │   ├── reportes-service.js       (dotación, costo, horas extra, ausentismo y brecha, ocultando grupos < 5)
+    │   └── resumen-metricas.js       (indicadores y series del Resumen)
+    ├── components/
+    │   ├── dom.js                 (helpers de DOM sin innerHTML)
+    │   ├── feedback.js            (errores junto a cada campo y aviso de resultado)
+    │   ├── form-panel.js          (panel lateral de formularios con aviso de cambios sin guardar)
+    │   ├── pagination.js          (paginación de 25 filas)
+    │   ├── tabla.js               (tabla accesible reutilizable)
+    │   ├── password-toggle.js     (mostrar u ocultar la clave)
+    │   ├── rol-switcher.js        (selección de representado para jefatura y trabajador)
+    │   ├── trabajador-form.js     (ficha del trabajador)
+    │   ├── cargas-ficha.js        (cargas familiares dentro de la ficha)
+    │   ├── contrato-form.js       (formulario de contrato)
+    │   ├── novedad-form.js        (formulario de novedad sin campos clínicos)
+    │   ├── novedad-list.js        (listado de novedades con aprobación y rechazo)
+    │   ├── registro-asistencia.js (registro de asistencia al final de la pestaña Asistencia)
+    │   ├── periodo-list.js        (listado de períodos con cierre)
+    │   ├── calculo-resumen.js     (resumen previo a confirmar el cálculo)
+    │   ├── graficos-resumen.js    (indicadores, barras, columnas y medidor del Resumen)
+    │   └── grafico-reporte.js     (gráfico de barras accesible de los reportes)
+    └── views/
+        ├── workspace.js           (controlador de pestañas por rol; "Planilla y liquidaciones" en una sola hoja)
+        ├── rrhh-router.js         (punto de entrada y etiquetas de pestañas)
+        ├── resumen-view.js        (Resumen por rol: indicadores, gráficos y alertas)
+        ├── trabajadores-view.js   (Trabajadores: tabla con cargas, ficha, desvinculación y resumen)
+        ├── catalogos-view.js      (Catálogos)
+        ├── contratos-view.js      (Contratos)
+        ├── novedades.js           (Asistencia)
+        ├── periodos.js            (Períodos)
+        ├── planilla.js            (cálculo de planilla, parte superior de la hoja)
+        ├── liquidaciones.js       (liquidaciones, parte inferior de la hoja)
+        ├── liquidacion.js         (detalle explicable e impresión de una liquidación)
+        ├── vacaciones.js          (Vacaciones y feriados)
+        ├── reportes.js            (Reportes)
+        └── auditoria.js           (Auditoría, solo administrador/a)
 
 tests/
-├── unit/               (cálculo, parámetros, RUT, contratos, novedades, estados, seguridad/auditoría y rendimiento)
-├── integration/        (flujos US1–US8/US10/US12, permisos/visibilidad, cierre, asistencia CSV y rendimiento 200 trabajadores)
-└── setup/
+├── setup/setup.js       (desactiva la carga automática de datos de prueba y prepara localStorage)
+├── unit/                (23 archivos; detalle en test-plan.md)
+└── integration/         (26 archivos; detalle en test-plan.md)
 ```
 
-**Decisión de Estructura**: aplicación Vite con módulos JavaScript y CSS separados, persistencia en localStorage y contrato de almacenamiento aislado. `module-config.js` centraliza la configuración del módulo; el código de RR.HH. vive en `src/rrhh/`. No se crean `backup.js`, `utils/sanitize.js`, `calculo/parametros-mes.js`, simulador ni exportaciones contables: están fuera de alcance. `src/rrhh/utils/parametros-service.js` resuelve parámetros por fecha y congela el snapshot al cerrar; `src/rrhh/utils/asistencia-registro.js` genera el CSV de asistencia auditado (FR-117); `src/rrhh/seguridad/auditoria.js` es append-only con reinicio solo en `loadSeedData()`; `src/rrhh/seguridad/` aplica sesión simulada y permisos por rol.
+**Decisión de Estructura**: aplicación Vite con módulos JavaScript y CSS separados, persistencia en localStorage y contrato de almacenamiento aislado. `module-config.js` centraliza la configuración del módulo; el código de RR.HH. vive en `src/rrhh/`. No se crean `backup.js`, `utils/sanitize.js`, `calculo/parametros-mes.js`, simulador ni exportaciones contables: están fuera de alcance. Tampoco se crean los componentes genéricos del antiguo módulo base (formularios y listas de entidades y documentos, búsqueda genérica, campos personalizados ni panel genérico): se retiraron por no corresponder a RR.HH. y Planilla. Las cargas familiares se gestionan desde la ficha del trabajador (sin pestaña propia).
 
 ## Seguimiento de Complejidad
 

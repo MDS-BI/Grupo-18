@@ -256,7 +256,7 @@ export function renderTrabajadoresView(root, { doc, viewer, onRoleRequired, onNa
           `${cargas.proximoAviso.carga}: deja de ser carga el ${cargas.proximoAviso.fechaFinVigencia}`
         );
       }
-      }
+    }
     table.appendChild(tbodyResumen);
     resumenPanel.appendChild(table);
     resumenPanel.appendChild(actions);

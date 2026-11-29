@@ -2,6 +2,8 @@
 
 Fecha: 2026-11-29.
 
+Referencia de valores: los colores, la tipografía, los espaciados y los componentes se verifican contra `../design-system.md`, y el aspecto de cada pantalla contra su captura en `../ui/`.
+
 Alcance verificado: login, selección de representado y las 10 pestañas superiores del módulo RR.HH. (Resumen, Trabajadores, Contratos, Catálogos, Asistencia, Períodos, Planilla y liquidaciones, Vacaciones, Reportes, Auditoría). US8 (cargas familiares y asignación familiar) **sí está incluida** y se gestiona dentro de la ficha del Trabajador, sin pestaña propia. US9 (simulador) y US11 (exportaciones contables/nómina) están fuera de alcance.
 
 | Criterio FR-110 / SC-030 / SC-031 | Resultado | Evidencia |

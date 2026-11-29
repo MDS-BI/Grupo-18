@@ -5,7 +5,10 @@ import { JSDOM } from 'jsdom';
 import { normalizeConfig } from '../../src/module-config.js';
 
 const html = fs.readFileSync(fileURLToPath(new URL('../../index.html', import.meta.url)), 'utf8');
-const css = fs.readFileSync(fileURLToPath(new URL('../../src/styles.css', import.meta.url)), 'utf8');
+const css = fs.readFileSync(
+  fileURLToPath(new URL('../../src/styles.css', import.meta.url)),
+  'utf8'
+);
 
 let dom;
 

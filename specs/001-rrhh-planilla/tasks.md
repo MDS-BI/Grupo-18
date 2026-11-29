@@ -437,7 +437,7 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 - [X] T147 [P] [US3] Aplicar el componente de T144 en Asistencia/novedades en `src/rrhh/views/novedades.js` (FR-109)
 - [X] T148 [P] [US4] Aplicar el componente de T144 en períodos, cálculo y cierre en `src/rrhh/views/periodos.js`, `src/rrhh/views/planilla.js` y `src/rrhh/components/calculo-resumen.js` (FR-109)
 - [X] T149 [P] [US5] Aplicar el componente de T144 en liquidaciones en `src/rrhh/views/liquidaciones.js` (FR-109)
-- [X] T150 [P] Aplicar la guía de estilo común (colores, tipografía, espaciados, título y acciones principales en la misma posición, fila de encabezado de tablas, sin textos cortados o desbordados y contraste WCAG 2.2 AA) y verificar la lista de chequeo visual de SC-030 en `src/styles.css` y `src/rrhh/views/` (FR-110, SC-030)
+- [X] T150 [P] Aplicar la guía de estilo común (colores, tipografía, espaciados, título y acciones principales en la misma posición, fila de encabezado de tablas, sin textos cortados o desbordados y contraste WCAG 2.2 AA) y verificar la lista de chequeo visual de SC-030 en `src/styles.css` y `src/rrhh/views/` (FR-110, SC-030). Valores concretos (tokens, componentes, capturas) en `design-system.md`
 - [X] T151 [P] [US10] Agregar un gráfico de barras simple con los mismos datos de cada tabla de reporte, con título y descripción accesibles, en `src/rrhh/components/grafico-reporte.js` y `src/rrhh/views/reportes.js` (FR-111). **Evidencia**: `renderGraficoReporte` en `src/rrhh/views/reportes.js` y `src/rrhh/components/grafico-reporte.js`.
 - [X] T152 [P] Verificar que todas las pantallas de RR.HH. se muestran completas y operables entre 768 px y 1920 px sin desplazamiento horizontal de la página, permitiendo scroll interno solo en tablas anchas, en `src/styles.css` y `tests/integration/workspace-shell.test.js` (SC-031)
 - [X] T153 [P] [US3] Renombrar el rótulo de la pestaña superior de "Novedades" a "Asistencia" en `src/rrhh/views/workspace.js` y `src/rrhh/views/rrhh-router.js`, manteniendo "novedades" como término del dominio (US3 escenario 18)
@@ -448,6 +448,44 @@ description: "Task list for RR.HH. y Planilla feature implementation"
 - [X] T165 [P] [US5] Evitar que `trabajadorDesdeEntidad` copie `category` como `departamento` o `centroCosto` y ocultar en el render un `departamento` idéntico al cargo, de modo que el cargo aparezca una sola vez incluso con datos guardados anteriores, en `src/rrhh/utils/liquidacion-service.js` y `src/rrhh/views/liquidacion.js` (FR-046, US5 escenario 12)
 
 **Checkpoint**: Todas las historias incluidas (US1–US8, US10 y US12) quedan alineadas con FR-108–FR-120, SC-030/SC-031 y el rótulo "Asistencia". Las tareas T156–T165 cubren los ajustes finales de representado, liquidaciones del Trabajador, resumen, impresión/PDF y cargo único en el comprobante. US9 y US11 permanecen fuera de alcance.
+
+---
+
+## Phase 17: Reproducibilidad desde los specs
+
+**Purpose**: que una implementación regenerada solo a partir de estos specs (como la rama docente `implementation-test`, que contiene los specs sin `index.html`, `src/` ni `tests/`) produzca la misma aplicación: las mismas pruebas, el mismo aspecto y los mismos archivos.
+
+**Independent Test**: en una copia sin código, implementar desde los specs y comprobar que `npm run test:run` ejecuta 49 archivos y 402 casos en verde, que cada pantalla coincide con su captura de `ui/` y que los archivos de `src/` coinciden con el árbol de `plan.md`.
+
+### Pruebas que el catálogo exige y no tenían tarea
+
+- [X] T166 [P] Mantener el catálogo de pruebas `specs/001-rrhh-planilla/test-plan.md` (49 archivos, 402 casos, entorno Vitest + jsdom) y regenerar cada archivo y caso listado en él (SC-030)
+- [X] T167 [P] [US1] Crear prueba de búsqueda de trabajadores por nombre, RUT, código y cargo en `tests/integration/rrhh-trabajadores-busqueda.test.js` (FR-061–FR-063)
+- [X] T168 [P] [US1] Crear pruebas del RUT (limpieza, dígito verificador módulo 11 y formato) en `tests/unit/rrhh-rut.test.js` (FR-061)
+- [X] T169 [P] [US3] Crear pruebas de casos límite de novedades (bloqueos en período cerrado, aprobación solo por el rol autorizado, motivo de rechazo obligatorio y novedades duplicadas) en `tests/integration/rrhh-novedades-edge-cases.test.js` (FR-074–FR-078)
+- [X] T170 [P] [US4] Crear pruebas del ciclo de vida de liquidaciones (transiciones válidas e inválidas) en `tests/unit/rrhh-liquidacion-estados.test.js` (FR-083)
+- [X] T171 [P] [US10] Crear prueba del gráfico de barras accesible en `tests/unit/rrhh-grafico-reporte.test.js` (FR-111)
+- [X] T172 [P] Crear pruebas de la configuración del módulo (valores por defecto, acento, bloque `rrhh`, errores de configuración) en `tests/unit/module-config.test.js`
+- [X] T173 [P] Crear pruebas del almacenamiento común (`erp_base_module:entities`, validaciones e integridad) en `tests/unit/storage.test.js`
+- [X] T174 [P] Crear pruebas de formato de pesos, fechas y porcentajes en `tests/unit/utils-format.test.js` (Apéndice B de `plan.md`)
+- [X] T175 [P] [US1, US3, US7, US8] Crear prueba de la columna de cargas, el registro de cargas en la ficha y las reglas de fechas con sentido (incluida la licencia que continúa en meses futuros) en `tests/integration/rrhh-fichas-cargas-fechas.test.js` (FR-092, FR-108–FR-110)
+- [X] T176 [P] [US3, US4] Crear prueba del Resumen con indicadores y gráficos, la hoja única "Planilla y liquidaciones" y el registro de asistencia en `tests/integration/rrhh-resumen-planilla-asistencia.test.js` (FR-109–FR-111, FR-117)
+
+### Módulos de código que no tenían tarea
+
+- [X] T177 [P] Implementar las utilidades de fechas `src/rrhh/utils/fechas.js` (hoy local, sumar días, meses y años, meses completos) y las reglas de fechas con sentido `src/rrhh/utils/limites-fechas.js` (sin períodos futuros; asistencia sin fechas futuras salvo la licencia médica hasta un año; ingreso, desvinculación y datos de cargas no futuros; vacaciones y contratos con horizonte acotado), aplicadas en servicios y selectores
+- [X] T178 [P] [US1, US3] Implementar el equipo de cada jefatura en `src/rrhh/utils/jefatura.js` y los conceptos de remuneración en `src/rrhh/utils/conceptos-service.js`
+- [X] T179 [P] [US4, US5] Implementar el resumen de costo empleador en `src/rrhh/utils/costo-empleador.js`, los datos de la empresa emisora en `src/rrhh/utils/empresa.js` y el listado de períodos en `src/rrhh/components/periodo-list.js`
+- [X] T180 [P] [US4] Implementar los indicadores y series del Resumen en `src/rrhh/utils/resumen-metricas.js` y sus componentes visuales (indicadores, barras horizontales, columnas por período y medidor) en `src/rrhh/components/graficos-resumen.js`, según la sección 4 de `design-system.md`
+- [X] T181 [P] Implementar la tabla accesible reutilizable `src/rrhh/components/tabla.js`
+
+### Aspecto visual y limpieza
+
+- [X] T182 [P] Documentar el sistema de diseño con valores concretos (tokens, estructura de pantalla, componentes, indicadores y gráficos, puntos de corte) en `specs/001-rrhh-planilla/design-system.md`, con capturas de referencia de cada pantalla en `specs/001-rrhh-planilla/ui/` (FR-110, SC-030, SC-031)
+- [X] T183 Retirar los componentes genéricos del antiguo módulo base que ya no usaba ninguna pantalla ni prueba: `src/components/custom-fields.js`, `entity-form.js`, `entity-list.js`, `document-form.js`, `document-list.js`, `search-bar.js` y `dashboard.js`
+- [X] T184 Completar el árbol de archivos de `plan.md` con los 77 archivos de `src/` y su propósito, para que la regeneración cree exactamente esos archivos
+
+**Checkpoint**: los specs bastan para regenerar el MVP con las mismas 402 pruebas, el mismo aspecto (acento `#0f766e`, pestañas superiores, encabezado "Espacio de trabajo") y la misma estructura de archivos.
 
 ---
 
