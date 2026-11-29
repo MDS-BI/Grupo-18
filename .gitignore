@@ -1,5 +1,18 @@
 
 node_modules/
-*.bak
 dist/
+build/
+coverage/
+*.log
+.env*
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+*.bak
 *.zip
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
