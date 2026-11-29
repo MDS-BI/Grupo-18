@@ -1,8 +1,8 @@
 # Checklist visual SC-030/SC-031
 
-Fecha: 2026-11-23.
+Fecha: 2026-11-29.
 
-Alcance verificado: login, selección de representado y 10 pestañas superiores del módulo RR.HH. (Resumen, Trabajadores, Contratos, Catálogos, Asistencia, Períodos, Planilla y liquidaciones, Vacaciones, Reportes, Auditoría). Quedan fuera US8 Cargas familiares y la cobertura SC-030 completa de US1–US12, pendientes de sus historias.
+Alcance verificado: login, selección de representado y las 10 pestañas superiores del módulo RR.HH. (Resumen, Trabajadores, Contratos, Catálogos, Asistencia, Períodos, Planilla y liquidaciones, Vacaciones, Reportes, Auditoría). US8 (cargas familiares y asignación familiar) **sí está incluida** y se gestiona dentro de la ficha del Trabajador, sin pestaña propia. US9 (simulador) y US11 (exportaciones contables/nómina) están fuera de alcance.
 
 | Criterio FR-110 / SC-030 / SC-031 | Resultado | Evidencia |
 | --- | --- | --- |
@@ -14,12 +14,13 @@ Alcance verificado: login, selección de representado y 10 pestañas superiores 
 | Sin desplazamiento horizontal de página entre 768 px y 1920 px | OK | `.rrhh-list-container` con `overflow-x:auto`, `tests/integration/workspace-shell.test.js` |
 | Errores visibles, anunciados y asociados al campo | OK | `src/rrhh/components/feedback.js`, tests de integración de formularios |
 | Paginación de 25 filas con foco y estado accesible | OK | `src/rrhh/components/pagination.js`, tests unitarios y de integración |
+| Cobertura por historia (SC-030 reformulado) | OK | `spec.md`, `tasks.md` y `npm run test:run` (49 archivos, 402 pruebas); no se exige un archivo de escenarios único |
 
-Verificación ejecutada desde la raíz del repositorio: `npm run test:run`, `npm run lint`, `npm run format:check` y `npm run build`, todos en verde.
+Verificación ejecutada el 2026-11-29 desde la raíz del repositorio: `npm run test:run` (49/49 archivos, 402/402 pruebas), `npm run lint` (OK) y `npm run build` (OK). `npm run format:check` falla en `src/rrhh/views/trabajadores-view.js` y `tests/integration/rrhh-vacaciones-cargas-reportes.test.js`; no se autoformateó el código para preservar la versión de referencia.
 
 ## Pestañas superiores actuales (10)
 
-Estado observable en `index.html:120-130`, sin cambios al texto histórico de este checklist:
+Estado observable en `index.html:120-130`:
 
 1. Resumen (`data-rrhh-tab="resumen"`)
 2. Trabajadores (`data-rrhh-tab="trabajadores"`)
@@ -32,12 +33,30 @@ Estado observable en `index.html:120-130`, sin cambios al texto histórico de es
 9. Reportes (`data-rrhh-tab="reportes"`)
 10. Auditoría (`data-rrhh-tab="auditoria"`)
 
-- `Vacaciones` (US7) y `Reportes` (US10) ya aparecen en el `role="tablist"` con `aria-label="Secciones de RRHH y Planilla"`.
-- `Planilla` y `Liquidaciones` están unificadas en una sola pestaña `Planilla y liquidaciones` (`data-rrhh-tab="liquidaciones"`, `aria-controls="rrhh-panel-liquidaciones"`); no hay pestañas superiores separadas para `Planilla` ni `Liquidaciones`.
+- `Vacaciones` (US7) y `Reportes` (US10) aparecen en el `role="tablist"` con `aria-label="Secciones de RRHH y Planilla"`.
+- `Planilla` y `Liquidaciones` están unificadas en una sola pestaña `Planilla y liquidaciones` (`data-rrhh-tab="liquidaciones"`, `aria-controls="rrhh-panel-liquidaciones"`); `planilla` se conserva solo como alias interno (`TAB_ALIASES` en `src/rrhh/views/workspace.js`).
 - `Asistencia` es la etiqueta visible de la pestaña interna `novedades` (`data-rrhh-tab="novedades"`, `aria-controls="rrhh-panel-novedades"`).
-- Las 10 pestañas son el inventario total de la navegación; cada rol ve solo las suyas según FR-114b.
+- Las 10 pestañas son el inventario total de la navegación; cada rol ve solo las suyas según `filterTabsByRole()` en `src/rrhh/views/workspace.js`.
 
-## Contradicciones detectadas
+## Matriz real de pestañas por rol (FR-114b)
 
-- **DC-VIS-001**: el texto histórico de este checklist declara 9 pestañas y describe `Planilla` y `Liquidaciones` por separado; el código actual tiene 10 pestañas y las unifica en `Planilla y liquidaciones` (`index.html:120-130`).
-- **DC-VIS-002**: el texto histórico dice que `US7 Vacaciones` y `US10 Reportes` quedan fuera de la verificación; el código actual ya expone ambas pestañas (`index.html:128-129`).
+| Rol | Pestañas visibles | Cantidad |
+| --- | --- | --- |
+| Administrador/a de RR.HH. | Resumen, Trabajadores, Contratos, Catálogos, Asistencia, Períodos, Planilla y liquidaciones, Vacaciones, Reportes, Auditoría | 10 |
+| Analista de remuneraciones | Las mismas que administrador/a, sin Auditoría | 9 |
+| Jefatura | Resumen, Trabajadores, Contratos, Catálogos, Asistencia, Planilla y liquidaciones, Vacaciones, Reportes | 8 |
+| Trabajador | Resumen, Planilla y liquidaciones, Vacaciones | 3 |
+
+Notas:
+
+- El rol Trabajador ve en Resumen **Mi contrato** y **Mis vacaciones y cargas**, sin sueldo base (DC-SPEC-001).
+- Jefatura no ve Períodos ni Auditoría, y no accede a sueldos base ni liquidaciones de terceros.
+- La matriz de `src/rrhh/seguridad/roles.js` declara 6 perfiles, pero solo existen 4 credenciales demo (`administrador`, `analista`, `jefatura`, `trabajador`).
+- No hay pestañas de simulador, parámetros ni exportaciones contables/nómina.
+
+## Decisiones sobre contradicciones histórias
+
+- **DC-VIS-001 (resuelto)**: el texto histórico declaraba 9 pestañas y separaba `Planilla` y `Liquidaciones`; el código actual tiene 10 pestañas y las unifica en `Planilla y liquidaciones` (`index.html:120-130`).
+- **DC-VIS-002 (resuelto)**: el texto histórico decía que US7 Vacaciones y US10 Reportes quedaban fuera; el código actual ya expone ambas pestañas (`index.html:128-129`).
+- **DC-VIS-003 (resuelto)**: la cantidad correcta de pestañas para Jefatura es 8, no 7; Períodos y Auditoría están ocultos para ese rol (`src/rrhh/views/workspace.js:151-188`).
+- **DC-VIS-004 (resuelto)**: US8 no queda fuera; las cargas familiares se gestionan dentro de la ficha del Trabajador (`src/rrhh/views/trabajadores-view.js` y componentes de ficha).

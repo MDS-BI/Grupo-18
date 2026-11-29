@@ -1,5 +1,7 @@
 # Investigación: Módulo de Recursos Humanos y Planilla
 
+> **DOCUMENTO HISTÓRICO — NO USAR COMO REFERENCIA DE IMPLEMENTACIÓN.** Recoge decisiones de 2026-11-08 superadas por el código vigente. Para reimplementar la versión de presentación prevalecen `spec.md`, `plan.md`, `data-model.md`, `tasks.md`, `contracts/` y `checklists/visual.md`; ante cualquier discrepancia manda el código actual. En particular: no hay carga manual de parámetros (son datos semilla con vigencia por fecha), no hay respaldo JSON (FR-060 retirado; solo FR-060a), el ingreso sí usa rol y clave demo, y no existe un `spec.md` 002. Este documento no se regenera; solo se marca su vigencia.
+
 ## Decisión: Usar Vite con HTML, CSS y JavaScript vanilla
 
 **Justificación**: La solicitud enfatiza un enfoque de mínimas librerías y una implementación ligera. Vite proporciona una experiencia de desarrollo rápida y un pipeline de construcción simple sin requerir un framework más pesado. JavaScript vanilla mantiene la aplicación fácil de entender, fácil de probar y fácil de mantener para una pequeña aplicación de página única.

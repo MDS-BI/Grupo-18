@@ -2,7 +2,7 @@
 
 **Propósito**: Validar la completitud y calidad de la especificación antes de proceder a la planificación
 **Creada**: 2026-07-08
-**Actualizada**: 2026-11-20 (validación integral tras clarify, ampliación a US1–US12, ajustes de interfaz, impresión/PDF y cargo único)
+**Actualizada**: 2026-11-29 (alineación con la versión de referencia: US1–US8, US10 y US12; US9/US11 fuera de alcance)
 **Funcionalidad**: [Enlace a spec.md](spec.md)
 
 ## Calidad del Contenido
@@ -33,8 +33,8 @@
 ## Notas
 
 - La especificación está lista para la planificación y la implementación.
-- Inventario: 12 historias de usuario, 77 requisitos funcionales (FR-040 a FR-116) y 21 criterios de éxito (SC-011 a SC-031), todos de Recursos Humanos y Planilla. No quedan marcadores [NEEDS CLARIFICATION].
-- Alcance: exclusivamente el módulo de Recursos Humanos y Planilla (US1–US12).
+- Inventario vigente: 10 historias incluidas (US1–US8, US10 y US12), FR-040–FR-120 con FR-060, FR-081, FR-095, FR-096 y FR-101–FR-104 retirados, y SC-011–SC-031 con SC-022, SC-026 y SC-028 retirados y SC-030 reformulado. No quedan marcadores [NEEDS CLARIFICATION].
+- Alcance: exclusivamente el módulo de Recursos Humanos y Planilla en su versión de referencia. Quedan fuera US9 (simulador), US11 (exportaciones contables/nómina) y el respaldo JSON (FR-060); se conserva el control de carga/restauración del dataset de prueba (FR-060a).
 - 2026-11-08: se corrigieron las suposiciones contradictorias sobre flujos de aprobación y períodos (ahora dentro del alcance de US3/US4) y sobre las reglas de cálculo (US4, no US5).
 - 2026-11-08: se retiraron detalles de implementación de las suposiciones (monograma sin referencia a SVG; persistencia local sin nombrar la API del navegador; sanitización de contenido sin referencias al DOM/HTML).
 - 2026-11-08: se eliminaron las referencias obsoletas a una "Historia de Usuario 16" y a numeraciones duplicadas; la numeración vigente en ese momento era FR-001–FR-107 y SC-001–SC-029.
@@ -44,3 +44,4 @@
 - 2026-11-16: se aplicó pasada de alineación fina (terminología de sesión identificada, visibilidad por rol y respaldo JSON/bitácora en US6 y FR-051–FR-060, escenarios y casos límite sincronizados) y se agregaron FR-085 a FR-087 como complemento explícito de US6.
 - 2026-11-19: se agregaron el control de visibilidad de contraseña (FR-113), los avisos del panel principal por rol (FR-114), las tres pestañas superiores del Trabajador, "Resumen", "Liquidaciones" y "Vacaciones" (FR-114), y el despliegue de la liquidación bajo la fila en cálculo o mediante "Ver liquidación" en la pestaña "Liquidaciones" (FR-115) y el panel lateral de formularios de alta y edición (FR-116), con sus escenarios en US1, US2, US4, US5 y US6; además se renombró la pestaña superior "Novedades" a "Asistencia" en US3; la auditoría sigue siendo el último escenario de cada historia afectada.
 - 2026-11-20: se precisaron en US5 y US6 el PDF idéntico a "Ver liquidación" sin hoja inicial en blanco, el selector de representado extendido y centrado, el resumen del Trabajador en tarjeta con tabla, el período cerrado `2026-08` con liquidaciones pagadas y el cargo único en el comprobante (incluidos datos guardados anteriormente). Las tareas T123, T156–T165 quedan marcadas como completadas y alineadas con sus escenarios; la auditoría continúa siendo el último escenario de US1–US6.
+- 2026-11-29: las entradas anteriores son históricas. La versión de referencia excluye US9/US11, FR-060, FR-081, FR-095/FR-096, FR-101–FR-104, SC-022, SC-026 y SC-028; conserva FR-060a y FR-117–FR-120, usa parámetros versionados por fecha y mes comercial de 30 días, y fija la matriz real de pestañas en 10/9/8/3 para administrador/a, analista, jefatura y Trabajador. En caso de discrepancia prevalecen `spec.md` y `tasks.md`.

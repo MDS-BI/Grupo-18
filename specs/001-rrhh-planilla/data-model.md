@@ -2,7 +2,7 @@
 
 ## Modelo del módulo RR.HH. y Planilla
 
-El módulo de Recursos Humanos y Planilla guarda los **Trabajadores** y las **Liquidaciones de Sueldo** en el almacenamiento común de la aplicación (`src/storage.js`, claves técnicas `erp_base_module:entities` y `erp_base_module:documents`). Las demás tablas del módulo se guardan en `localStorage` con el prefijo `erp_rrhh:*` y se vinculan mediante `entity_id` (trabajador) y `periodoId` (período). El detalle completo del MER y el diccionario de datos está en el [Apéndice A](#apéndice-a--mer-y-diccionario-de-datos-rrhh) de este mismo documento, con diagramas en [mer.png](mer.png), [mer.svg](mer.svg), [mer-resumen.png](mer-resumen.png) y fuente Mermaid en [mer.mmd](mer.mmd).
+El módulo de Recursos Humanos y Planilla guarda los **Trabajadores** y las **Liquidaciones de Sueldo** en el almacenamiento común de la aplicación (`src/storage.js`, claves técnicas `erp_base_module:entities` y `erp_base_module:documents`). Las demás tablas del módulo se guardan en `localStorage` con el prefijo `erp_rrhh:*` y se vinculan mediante `entity_id` (trabajador) y `periodoId` (período). El detalle completo del MER y el diccionario de datos está en el [Apéndice A](#apéndice-a--mer-y-diccionario-de-datos-rrhh) de este mismo documento, con diagramas en [mer.png](mer.png), [mer.svg](mer.svg), [mer-resumen.png](mer-resumen.png) y fuente Mermaid en [mer.mmd](mer.mmd). La fuente editable y vigente es `mer.mmd`/`mer.svg` (actualizados el 2026-11-29: `fechaPago` se sustituye por `parametrosCongelados`); las PNG son referencias históricas y pueden conservar etiquetas anteriores.
 
 Trabajador, Contrato, Novedad y Período de Remuneración forman parte del modelo de este feature (001). Los Trabajadores se guardan en la clave `erp_base_module:entities`; las demás tablas del módulo usan `erp_rrhh:*`.
 
@@ -13,14 +13,14 @@ Trabajador, Contrato, Novedad y Período de Remuneración forman parte del model
 | PERIODO_REMUNERACION | `erp_rrhh:periodos` | `id`, `anio`, `mes`, `estado` (Abierto/Calculado/Cerrado), `cerradoPor`, `fechaCierre`, `uf`, `utm`, `imm` | Agrupa novedades y liquidaciones; congela parámetros al cerrar |
 | NOVEDAD | `erp_rrhh:novedades` | `id`, `trabajadorEntityId`, `periodoId`, `tipo`, `cantidad`, `unidad`, `fechaInicio`, `fechaFin`, `estado`, `registradoPor`, `aprobadoPor`, `fechaAprobacion`, `motivoRechazo` | Pertenece a un Trabajador y a un Período; solo las aprobadas alimentan el cálculo |
 | CONCEPTO_REMUNERACION | `erp_rrhh:conceptos` | `id`, `codigo`, `nombre`, `tipo`, `imponible`, `cuentaContable`, `esSensible` | Clasifica líneas de liquidación y novedades |
-| CONJUNTO_PARAMETROS_LEGALES | `erp_rrhh:parametros-mes` | `id`, `anio`, `mes`, `valores`, `fuente`, `cargadoPor`, `bloqueado` | Conjunto completo usado por un Período; se bloquea desde el primer uso |
-| PARAMETRO_LEGAL | `erp_rrhh:parametros` | `id`, `conjuntoId`, `codigo`, `descripcion`, `valor`, `unidad`, `fuente` | Pertenece a un conjunto por mes/año y se congela en la liquidación |
-| TRAMO_IMPUESTO | `erp_rrhh:tramos-impuesto` | `id`, `conjuntoId`, `desdeUtm`, `hastaUtm`, `factor`, `rebaja`, `vigenciaDesde` | Sustenta el impuesto único dentro del conjunto |
+| PARAMETRO_LEGAL | `erp_rrhh:parametros` | `id`, `codigo`, `descripcion`, `valor`, `unidad`, `fuente`, `vigenciaDesde`, `vigenciaHasta` | Valor legal vigente por fecha; resuelto por `parametros-service.js` y congelado al cerrar |
+| TRAMO_IMPUESTO | `erp_rrhh:tramos-impuesto` | `id`, `desdeUtm`, `hastaUtm`, `factor`, `rebaja`, `vigenciaDesde` | Sustenta el impuesto único; sin `conjuntoId` |
+| TRAMO_ASIGNACION_FAMILIAR | `erp_rrhh:tramos_asignacion` | `id`, `tramo`, `ingresoDesde`, `ingresoHasta`, `montoPorCarga`, `vigenciaDesde` | US8; vigente por fecha |
 | SOLICITUD_VACACION | `erp_rrhh:solicitudes-vacacion` | `id`, `entity_id`, `fechaInicio`, `fechaFin`, `diasHabiles`, `saldoDescontado`, `estado`, `auditadoPor` | US7; se recalcula si se agrega un feriado en el rango |
 | FERIADO | `erp_rrhh:feriados` | `id`, `fecha`, `nombre`, `origen`, `anio` | US7; excluye días hábiles de solicitudes y períodos |
 | CARGA_FAMILIAR | `erp_rrhh:cargas-familiares` | `id`, `entity_id`, `rut`, `nombre`, `parentesco`, `fechaNacimiento`, `vigenteDesde`, `vigenteHasta` | US8; RUT vigente único por Trabajador |
 | LINEA_LIQUIDACION | `erp_rrhh:lineas-liquidacion` | `id`, `liquidacionId`, `conceptoId`, `tipo`, `monto`, `base`, `tasaFactor`, `formula`, `parametroSnapshot`, `motivoManual` | Pertenece a una Liquidación; conserva el snapshot del cálculo |
-| REGISTRO_AUDITORIA | `erp_rrhh:auditoria` | `id`, `entidad`, `entidadId`, `accion`, `campos` (lista de `{ campo, valorAnterior, valorNuevo }`, con `[REDACTADO]` en datos sensibles), `usuario`, `rol`, `fecha`, `motivo` | Traza cálculo, aprobación, pago, anulación y consultas sensibles |
+| REGISTRO_AUDITORIA | `erp_rrhh:auditoria` | `id`, `entidad`, `entidadId`, `accion`, `camposModificados` (nombres de campo), `usuario`, `rol`, `fecha`, `motivo` | Traza cálculo, aprobación, pago, anulación y consultas sensibles; sin valores anterior/nuevo |
 | SESION_RRHH | `erp_rrhh:sesion` | `usuario`, `rol`, `trabajadorId`, `equipo`, `actualizadoEn` | Sesión simulada persistida en `localStorage`; el rol activo se lee desde la sesión o desde `AUTH_RRHH` |
 | AUTH_RRHH | `erp_rrhh:auth` | `rol`, `authenticatedAt` | Autenticación demo persistida en `sessionStorage`; la clave se valida contra `DEMO_CREDENTIALS` en memoria y **no se guarda** ni en `localStorage` ni en `sessionStorage` |
 
@@ -36,18 +36,18 @@ Trabajador, Contrato, Novedad y Período de Remuneración forman parte del model
 - Los datos de salud se limitan a tipo y días; se prohíbe almacenar diagnósticos, códigos CIE o texto clínico.
 - Los roles Analista y Jefatura se validan en la capa de servicio y en la interfaz; la auditoría es de solo inserción.
 - La sesión es simulada: el rol activo se mantiene en memoria y la auditoría registra ese rol, no una identidad verificada; no se almacenan credenciales.
-- La bitácora de auditoría se conserva durante la relación laboral y 6 años después del término; no se elimina desde la interfaz. Registra consultas/cambios de datos sensibles, cambios de rol, accesos denegados y operaciones de exportación/importación de respaldo.
-- El respaldo exporta las claves del espacio de trabajo en un único JSON versionado; la restauración valida el esquema y reemplaza los datos operativos solo tras confirmación explícita, sin sobrescribir ni eliminar los registros previos de auditoría (solo inserción).
-- Un conjunto de parámetros legales se carga completo para un mes/año y se bloquea desde que un Período lo usa por primera vez; las correcciones se registran como otro conjunto para un mes distinto (US12).
+- La bitácora de auditoría se conserva durante la relación laboral y 6 años después del término; no se elimina desde la interfaz. Registra consultas/cambios de datos sensibles, cambios de rol, accesos denegados y exportación de asistencia. Es append-only salvo `resetAuditoria()` en la carga del dataset de prueba (FR-060a/DC-SPEC-002).
+- La carga/restauración del dataset de prueba se hace con confirmación explícita y reinicia la bitácora (FR-060a). No existe exportación/importación JSON de respaldo (FR-060 retirado).
+- Los parámetros legales y tramos rigen por fecha desde el dataset semilla; se resuelven con `src/rrhh/utils/parametros-service.js` y se congelan al cerrar el período. No hay conjuntos mensuales cargados manualmente (US12 revisado).
 - Una solicitud de vacaciones recalcula días hábiles y saldo descontado cuando se agrega un feriado en su rango, y deja constancia en auditoría (US7).
-- Las exportaciones CSV se generan solo desde períodos cerrados; no crean ni modifican registros y su formato se define en `contracts/entity-storage.md` (US11).
+- El único CSV vigente es el registro de asistencia de US3 (`registro_asistencia_YYYY-MM-DD.csv`), auditado como `exportar`/`registro-asistencia` (FR-117). No hay exportaciones contables ni de nómina (US11 fuera de alcance).
 - La sesión (`erp_rrhh:sesion`, `localStorage`) guarda `usuario`, `rol`, `trabajadorId`, `equipo` y `actualizadoEn`; la autenticación (`erp_rrhh:auth`, `sessionStorage`) guarda solo `rol` y `authenticatedAt`. Las claves demo viven únicamente en `DEMO_CREDENTIALS` en memoria: la clave escrita por el usuario **no se guarda** en ninguno de los dos almacenamientos.
 
 ---
 
 ## Apéndice A — MER y diccionario de datos RR.HH.
 
-Contenido incorporado desde `specs/000-rrhh-planilla/data-model.md` al unificar la documentación del módulo en esta carpeta; los diagramas MER se movieron a esta misma carpeta. Es detalle de referencia del diseño RR.HH.: ante cualquier discrepancia con el cuerpo principal o con `spec.md`, prevalecen estos últimos.
+Contenido incorporado desde `specs/000-rrhh-planilla/data-model.md` al unificar la documentación del módulo en esta carpeta; los diagramas MER se movieron a esta misma carpeta. Es detalle de referencia del diseño RR.HH.: ante cualquier discrepancia con el cuerpo principal o con `spec.md`, prevalecen estos últimos. Los conjuntos mensuales de parámetros, el respaldo JSON, el simulador y las exportaciones contables/nómina son históricos y están fuera de la versión de referencia.
 
 ### 1. Diagrama Entidad-Relación
 
@@ -217,7 +217,7 @@ Clasificación de cada dato (se usa para permisos, sección 4):
 | id | string | PK | — |
 | anio / mes | number | Período (p. ej., 2026 / 10) | Par único |
 | estado | string | `abierto` → `calculado` → `cerrado` | Cerrado = no se editan sus liquidaciones ni novedades |
-| fechaPago | date | Fecha de pago de los sueldos | — |
+| parametrosCongelados | array | Snapshot de parámetros vigentes al cierre (`congelarParametrosDeFecha`) | Solo en `cerrado` |
 | valorUF / valorUTM | number | Valores congelados al cierre (UF del último día del mes; UTM del mes) | > 0 |
 | ingresoMinimo | number | Ingreso mínimo mensual vigente en el período | > 0 |
 
@@ -283,13 +283,13 @@ Movimientos del mes que alteran la liquidación.
 | fechaNacimiento | date | Para verificar requisitos de edad | — |
 | vigenteDesde / vigenteHasta | date | Vigencia del reconocimiento | — |
 
-#### 2.12 Tablas de parámetros legales (conjuntos completos por mes/año)
+#### 2.12 Parámetros legales vigentes por fecha (US12)
 
-Los valores legales **no se escriben en el código**: se guardan en conjuntos completos por mes y año. El motor de cálculo toma íntegramente el conjunto del período. Así un cambio de ley (como la reforma de pensiones) se resuelve cargando otro conjunto, no programando.
+Los valores legales y tramos se guardan en el dataset semilla con vigencia por fecha; el motor los resuelve según el período y `cerrarPeriodo()` congela el snapshot en `parametrosCongelados`. No hay conjuntos mensuales cargados manualmente ni `erp_rrhh:parametros-mes` (T015/T063–T065 fuera de alcance).
 
-**CONJUNTO_PARAMETROS_LEGALES** — `erp_rrhh:parametros-mes`: `id`, `anio`, `mes`, `valores` (objeto con todos los códigos obligatorios), `fuente`, `cargadoPor`, `bloqueado`, `creadoAt`. Un conjunto se bloquea desde que un Período lo usa por primera vez; no se edita y las correcciones se cargan como otro conjunto para un mes distinto (FR-105, US12).
+**PARAMETRO_LEGAL** — `erp_rrhh:parametros`: `id`, `codigo`, `descripcion`, `valor`, `unidad` (`pct`, `UF`, `UTM`, `CLP`, `horas`), `fuente`, `vigenciaDesde`, `vigenciaHasta`. Cada fila rige desde su fecha y se congela en la liquidación al cerrar.
 
-**PARAMETRO_LEGAL** — `erp_rrhh:parametros`: `id`, `conjuntoId`, `codigo`, `descripcion`, `valor`, `unidad` (`pct`, `UF`, `UTM`, `CLP`, `horas`), `fuente`. Cada fila pertenece a un conjunto completo por mes/año, hereda el mes/año del conjunto y se congela en la liquidación.
+**TRAMO_IMPUESTO** — `erp_rrhh:tramos-impuesto`: `id`, `desdeUTM`, `hastaUTM`, `factor`, `rebajaUTM`, `vigenciaDesde`. Impuesto = base tributable × factor − rebaja (convertida con la UTM del período). Sin `conjuntoId`.
 
 Valores de referencia para la carga inicial (deben verificarse en Previred / SII / Superintendencia de Pensiones antes de la demo):
 
@@ -309,7 +309,7 @@ Valores de referencia para la carga inicial (deben verificarse en Previred / SII
 | TOPE_GRATIF_ANUAL_IMM | 4,75 | IMM | — | Art. 50 CT |
 | TOPE_DESC_VOLUNTARIOS | 15 | pct | — | Art. 58 CT |
 
-**TRAMO_IMPUESTO** — `erp_rrhh:tramos_impuesto`: `id`, `desdeUTM`, `hastaUTM`, `factor`, `rebajaUTM`, `vigenciaDesde`. Impuesto = base tributable × factor − rebaja (convertida a pesos con la UTM del período). Tramos de referencia (SII): exento hasta 13,5 UTM; 4 % hasta 30; 8 % hasta 50; 13,5 % hasta 70; 23 % hasta 90; 30,4 % hasta 120; 35 % hasta 310; 40 % sobre 310.
+**TRAMO_IMPUESTO** — `erp_rrhh:tramos-impuesto`: `id`, `desdeUTM`, `hastaUTM`, `factor`, `rebajaUTM`, `vigenciaDesde`. Impuesto = base tributable × factor − rebaja (convertida con la UTM del período). Sin `conjuntoId`. Tramos de referencia (SII): exento hasta 13,5 UTM; 4 % hasta 30; 8 % hasta 50; 13,5 % hasta 70; 23 % hasta 90; 30,4 % hasta 120; 35 % hasta 310; 40 % sobre 310.
 
 **TRAMO_ASIGNACION_FAMILIAR** — `erp_rrhh:tramos_asignacion`: `id`, `tramo`, `ingresoDesde`, `ingresoHasta`, `montoPorCarga`, `vigenciaDesde`. Referencia vigente: tramo A hasta $649.039 → $22.601 por carga; B hasta $947.990 → $13.870; C hasta $1.478.539 → $4.382; D sobre eso → $0.
 
@@ -323,9 +323,9 @@ Valores de referencia para la carga inicial (deben verificarse en Previred / SII
 
 **CARGA_FAMILIAR** — `erp_rrhh:cargas-familiares`: `id`, `entity_id`, `rut`, `nombre`, `parentesco`, `fechaNacimiento`, `vigenteDesde`, `vigenteHasta`. El RUT debe ser válido y único entre cargas vigentes; al alcanzar la edad límite se genera aviso con 30 días de anticipación. El monto se calcula con `TRAMO_ASIGNACION_FAMILIAR` vigente (FR-092–FR-094, SC-025).
 
-#### 2.15 Simulador, reportes y exportaciones (US9–US11)
+#### 2.15 Reportes y registro de asistencia (US10 y US3; US9/US11 fuera de alcance)
 
-El simulador y los reportes no requieren tablas nuevas: el primero ejecuta el motor de cálculo en modo referencial sin persistir, y los segundos se derivan de períodos cerrados, liquidaciones, novedades y conceptos. Las exportaciones CSV tampoco crean registros; solo consultan períodos cerrados y registran la acción en `erp_rrhh:auditoria`. La forma de los archivos se define en `contracts/entity-storage.md`.
+Los reportes se derivan de períodos cerrados, liquidaciones, novedades y conceptos. El simulador (US9) y las exportaciones contables/nómina (US11) están fuera de alcance. El único CSV es el registro de asistencia de US3 (`registro_asistencia_YYYY-MM-DD.csv`), generado por `src/rrhh/utils/asistencia-registro.js` y auditado como `exportar`/`registro-asistencia` (FR-117).
 
 #### 2.16 Gobierno de datos
 
@@ -349,10 +349,10 @@ El simulador y los reportes no requieren tablas nuevas: el primero ejecuta el mo
 | rolActor | string | Rol simulado que ejecutó la acción | — |
 | accion | string | `crear`, `editar`, `eliminar`, `ver_sensible`, `exportar`, `cambio_estado` | — |
 | tabla / registroId | string | Referencia polimórfica al registro afectado | — |
-| camposModificados | array | Campos modificados como `{ campo, valorAnterior, valorNuevo }`; los valores de datos sensibles se registran como `[REDACTADO]` | — |
+| camposModificados | array | Nombres de los campos modificados (sin valores anterior/nuevo ni marcas `[REDACTADO]`) | — |
 | motivo | string | Justificación (obligatoria en líneas manuales y anulaciones) | — |
 
-Registro de solo inserción: la interfaz no permite editarlo ni borrarlo.
+Registro de solo inserción: la interfaz rechaza editarlo o borrarlo. La única excepción es `resetAuditoria()` durante la carga/restauración del dataset de prueba (FR-060a/DC-SPEC-002).
 
 ### 3. Relaciones y cardinalidades
 
@@ -375,8 +375,8 @@ Registro de solo inserción: la interfaz no permite editarlo ni borrarlo.
 | Concepto → Línea | 1 : N | `concepto_id` | Un concepto usado no se elimina, se desactiva |
 | Concepto → Novedad | 0..1 : N | `concepto_id` | — |
 | Novedad → Línea | 0..1 : N | `novedad_id` | Al aplicar la novedad, su estado pasa a `aplicada` |
-| Período → Conjunto de parámetros | N : 1 | `conjuntoId` | El conjunto del mes/año; bloqueado desde el primer uso |
-| Conjunto → Parámetro legal / Tramo impuesto | 1 : N | `conjuntoId` | Todos los valores obligatorios deben estar presentes |
+| Período → Parámetros vigentes | lógica | `fechaFin` del período | Resolución por fecha y snapshot congelado al cerrar; sin `conjuntoId` |
+| Parámetro legal / Tramo impuesto / Tramo asignación | — | `vigenciaDesde` | Todos resueltos por fecha desde el seed |
 | Trabajador → Solicitud de vacaciones | 1 : N | `entity_id` | Recálculo al agregar feriados en el rango |
 | Feriado ⇢ Solicitud de vacaciones | lógica | `fecha` dentro de `fechaInicio`/`fechaFin` | Ajusta días hábiles y saldo |
 | Trabajador → Carga familiar | 1 : N | `entity_id` | RUT vigente único |
@@ -394,7 +394,7 @@ El MVP es solo frontend, así que el control de acceso es **simulado** (selector
 | Jefatura de área | Su equipo | No ve sueldos | No | Novedades de su equipo |
 | Trabajador | Su ficha | Sus liquidaciones | Sus propios datos | — |
 
-Gerencia / Finanzas y Contador/a externo son actores externos sin sesión: consumen reportes y CSV desde períodos cerrados y aprueban el cierre fuera del módulo, por lo que no figuran en el selector de roles del MVP.
+Gerencia / Finanzas y Contador/a externo son actores externos sin sesión: consumen reportes agregados; no hay CSV contable ni de nómina en la versión de referencia (US11 fuera de alcance).
 
 ### 5. Datos para análisis y reportes
 
@@ -424,7 +424,7 @@ Fuente: `src/rrhh/data/seed.js`. El conjunto se carga con `loadSeedData({ reset 
 - `VENCIMIENTO_CERCANO = fechaRelativa(12)`: fecha UTC de hoy más 12 días; se usa como `fechaTermino` del contrato de Marcela para la alerta de vencimiento.
 - `ADMIN`: `role: 'administrador'`, `usuario` y `nombre` = `Carga de datos de prueba`.
 - `JEFATURA`: `role: 'jefatura'`, `usuario` y `nombre` = `Jefatura de Operaciones`.
-- `SEED_DATASET` se congela con `Object.freeze`. `resetOperationalData()` elimina entidades/documentos de los trabajadores previos, limpia feriados, cargas, vacaciones, novedades, liquidaciones, contratos, períodos, catálogos, parámetros, tramos y conceptos, reinicia la auditoría y los indicadores de semilla. Después se inicializan parámetros y conceptos con `force: true`.
+- `SEED_DATASET` se congela con `Object.freeze`. `loadSeedData()` llama a `resetAuditoria()`; `resetOperationalData()` elimina entidades/documentos de los trabajadores previos, limpia feriados, cargas, vacaciones, novedades, liquidaciones, contratos, períodos, catálogos, parámetros, tramos y conceptos, y reinicia los indicadores de semilla (FR-060a/DC-SPEC-002). Después se inicializan parámetros y conceptos con `force: true`.
 
 ### Períodos
 
@@ -564,7 +564,7 @@ Mateo queda en el tramo B de asignación familiar por sus dos cargas; Josefa cum
 
 ### Cómo se generan las liquidaciones y sus estados
 
-1. `calcularPeriodo({ periodo: '2026-09', trabajadores: loadEntities().filter(workerIds), contratos: listContratos(), viewer: ADMIN })` calcula 10 liquidaciones. `seedWorkerForCalculation(entity)` arma el trabajador con `cargo`, `departamento` y `centroCosto` desde la ficha, `diasTrabajados` sale de `diasContratoEnPeriodo`, los parámetros de `parametrosVigentes(range.fechaFin)` y `fechaPago = range.fechaFin`.
+1. `calcularPeriodo({ periodo: '2026-09', trabajadores: loadEntities().filter(workerIds), contratos: listContratos(), viewer: ADMIN })` calcula 10 liquidaciones. `seedWorkerForCalculation(entity)` arma el trabajador con `cargo`, `departamento` y `centroCosto` desde la ficha, `diasTrabajados` sale de `diasContratoEnPeriodo` y los parámetros de `parametrosVigentes(range.fechaFin)`. `fechaPago` se usa solo como fecha de emisión del cálculo, no como campo obligatorio del período (FR-082 revisado).
 2. `marcarPeriodoCalculado('2026-09')` deja el período en `calculado`.
 3. `applyBonos(workers)` recalcula la liquidación de Ana con el bono imponible e inserta su línea explicativa.
 4. `applyEstadosLiquidacion(workers)` aplica `TRANSICIONES_LIQUIDACION_SEED`: `borrador: ['borrador']`, `aprobada: ['aprobada']`, `pagada: ['aprobada', 'pagada']`, usando `cambiarEstadoLiquidacion(liquidacion.id, estado, { viewer: ADMIN })`. Quienes no tienen `estadoLiquidacion` conservan el estado `calculada` generado por el motor.
