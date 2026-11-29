@@ -2,6 +2,8 @@
 
 Fecha: 2026-11-29.
 
+Referencia de valores: los colores, la tipografía, los espaciados y los componentes se verifican contra `../design-system.md`, y el aspecto de cada pantalla contra su captura en `../ui/`.
+
 Alcance verificado: login, selección de representado y las 10 pestañas superiores del módulo RR.HH. (Resumen, Trabajadores, Contratos, Catálogos, Asistencia, Períodos, Planilla y liquidaciones, Vacaciones, Reportes, Auditoría). US8 (cargas familiares y asignación familiar) **sí está incluida** y se gestiona dentro de la ficha del Trabajador, sin pestaña propia. US9 (simulador) y US11 (exportaciones contables/nómina) están fuera de alcance.
 
 | Criterio FR-110 / SC-030 / SC-031 | Resultado | Evidencia |
@@ -14,9 +16,9 @@ Alcance verificado: login, selección de representado y las 10 pestañas superio
 | Sin desplazamiento horizontal de página entre 768 px y 1920 px | OK | `.rrhh-list-container` con `overflow-x:auto`, `tests/integration/workspace-shell.test.js` |
 | Errores visibles, anunciados y asociados al campo | OK | `src/rrhh/components/feedback.js`, tests de integración de formularios |
 | Paginación de 25 filas con foco y estado accesible | OK | `src/rrhh/components/pagination.js`, tests unitarios y de integración |
-| Cobertura por historia (SC-030 reformulado) | OK | `spec.md`, `tasks.md` y `npm run test:run` (49 archivos, 402 pruebas); no se exige un archivo de escenarios único |
+| Cobertura por historia (SC-030 reformulado) | OK | `spec.md`, `tasks.md` y `npm run test:run` (49 archivos, 407 pruebas); no se exige un archivo de escenarios único |
 
-Verificación ejecutada el 2026-11-29 desde la raíz del repositorio: `npm run test:run` (49/49 archivos, 402/402 pruebas), `npm run lint` (OK) y `npm run build` (OK). `npm run format:check` falla en `src/rrhh/views/trabajadores-view.js` y `tests/integration/rrhh-vacaciones-cargas-reportes.test.js`; no se autoformateó el código para preservar la versión de referencia.
+Verificación ejecutada el 2026-11-29 desde la raíz del repositorio: `npm run test:run` (49/49 archivos, 407/407 pruebas), `npm run lint` (OK) y `npm run build` (OK). `npm run format:check` falla en `src/rrhh/views/trabajadores-view.js` y `tests/integration/rrhh-vacaciones-cargas-reportes.test.js`; no se autoformateó el código para preservar la versión de referencia.
 
 ## Pestañas superiores actuales (10)
 

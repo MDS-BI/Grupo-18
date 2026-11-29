@@ -42,7 +42,7 @@
 
 Fecha: 2026-11-29.
 
-- `npm run test:run`: 49 archivos y 402 pruebas aprobadas.
+- `npm run test:run`: 49 archivos y 407 pruebas aprobadas.
 - US5: desglose por línea, panel explicativo, snapshot legal congelado, líneas manuales, modo de impresión limpia, cancelación de impresión y estados sin impresión verificados por las pruebas de integración de liquidación.
 - US3: registro con privacidad, licencia médica sin datos clínicos, aprobación y rechazo con motivo, reenvío, bloqueo por período cerrado, alcance de Jefatura, cierre de período y cascada de baja verificados.
 - US4: cálculo proporcional sobre mes comercial de 30 días, redondeo por línea, parámetros vigentes por fecha, cierre con snapshot congelado, ciclo de vida y cálculo de 200 trabajadores en 10 s o menos (SC-023) verificados.

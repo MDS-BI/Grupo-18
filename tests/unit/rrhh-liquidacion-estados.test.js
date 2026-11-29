@@ -25,8 +25,8 @@ function liq(estado, extra = {}) {
   };
 }
 
-describe('US15 - liquidation lifecycle', () => {
-  it('declares every lifecycle state and its allowed transitions', () => {
+describe('US4 - ciclo de vida de la liquidación', () => {
+  it('declara cada estado del ciclo de vida y sus transiciones permitidas', () => {
     expect(ESTADOS_LIQUIDACION).toEqual(['borrador', 'calculada', 'aprobada', 'pagada', 'anulada']);
     expect(TRANSICIONES_LIQUIDACION.borrador).toContain('calculada');
     expect(TRANSICIONES_LIQUIDACION.calculada).toContain('aprobada');
@@ -35,7 +35,7 @@ describe('US15 - liquidation lifecycle', () => {
     expect(TRANSICIONES_LIQUIDACION.anulada).toEqual([]);
   });
 
-  it('accepts valid transitions and rejects invalid ones', () => {
+  it('acepta las transiciones válidas y rechaza las inválidas', () => {
     expect(transicionValida('borrador', 'calculada')).toBe(true);
     expect(transicionValida('calculada', 'aprobada')).toBe(true);
     expect(transicionValida('aprobada', 'pagada')).toBe(true);
@@ -46,7 +46,7 @@ describe('US15 - liquidation lifecycle', () => {
     expect(estadosSiguientes('pagada')).toEqual([]);
   });
 
-  it('checks permissions by target state and role', () => {
+  it('verifica los permisos según el estado de destino y el rol', () => {
     expect(puedeCambiarEstado(analista, 'calculada')).toBe(true);
     expect(puedeCambiarEstado(analista, 'aprobada')).toBe(false);
     expect(puedeCambiarEstado(jefatura, 'aprobada')).toBe(false);
@@ -55,7 +55,7 @@ describe('US15 - liquidation lifecycle', () => {
     expect(puedeCambiarEstado(gerencia, 'anulada')).toBe(false);
   });
 
-  it('validates a complete transition with actor and motive', () => {
+  it('valida una transición completa con actor y motivo', () => {
     const validation = validarCambioEstado(liq('calculada'), 'aprobada', {
       viewer: administrador
     });
@@ -73,7 +73,7 @@ describe('US15 - liquidation lifecycle', () => {
     expect(invalid.errors.join(' ')).toMatch(/borrador.*pagada/i);
   });
 
-  it('requires a motive to annul', () => {
+  it('exige motivo para anular', () => {
     const missing = validarCambioEstado(liq('calculada'), 'anulada', {
       viewer: administrador
     });
@@ -87,7 +87,7 @@ describe('US15 - liquidation lifecycle', () => {
     expect(valid.valid).toBe(true);
   });
 
-  it('freezes every transition when the period is closed', () => {
+  it('bloquea toda transición cuando el período está cerrado', () => {
     const validation = validarCambioEstado(liq('calculada'), 'aprobada', {
       viewer: administrador,
       periodo: { id: '2026-09', estado: 'cerrado' }
@@ -109,7 +109,7 @@ describe('US15 - liquidation lifecycle', () => {
     expect(inline.valid).toBe(false);
   });
 
-  it('throws a coded error from the assertion helper', () => {
+  it('lanza un error con código desde la función de verificación', () => {
     let error;
     try {
       assertCambioEstado(liq('pagada'), 'aprobada', { viewer: administrador });
@@ -120,7 +120,7 @@ describe('US15 - liquidation lifecycle', () => {
     expect(error.code).toBe('TRANSICION_INVALIDA');
   });
 
-  it('only allows edits in draft/calculated states of an open period', () => {
+  it('solo permite editar en borrador o calculada dentro de un período abierto', () => {
     expect(puedeEditarLiquidacion(liq('borrador'), analista, { estado: 'abierto' })).toBe(true);
     expect(puedeEditarLiquidacion(liq('calculada'), analista, { estado: 'abierto' })).toBe(true);
     expect(puedeEditarLiquidacion(liq('aprobada'), analista, { estado: 'abierto' })).toBe(false);

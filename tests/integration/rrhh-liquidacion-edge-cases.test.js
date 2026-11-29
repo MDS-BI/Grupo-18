@@ -46,8 +46,8 @@ function click(element) {
   element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
 }
 
-describe('US5 - explanation and printing edge cases', () => {
-  it('shows a manual line reason instead of a formula without omitting the line', () => {
+describe('US5 - casos límite de explicación e impresión', () => {
+  it('muestra el motivo de una línea manual en vez de una fórmula, sin omitir la línea', () => {
     const liquidacion = createDemoLiquidacion();
     const result = mount(liquidacion);
     const manual = liquidacion.lineas.find((line) => line.manual);
@@ -62,7 +62,7 @@ describe('US5 - explanation and printing edge cases', () => {
     result.dispose();
   });
 
-  it('keeps a line that has no legal parameter and displays a clear warning', () => {
+  it('conserva una línea sin parámetro legal y muestra una advertencia clara', () => {
     const liquidacion = createDemoLiquidacion();
     liquidacion.lineas[0] = { ...liquidacion.lineas[0], parametroLegal: null };
     const result = mount(liquidacion);
@@ -77,7 +77,7 @@ describe('US5 - explanation and printing edge cases', () => {
     result.dispose();
   });
 
-  it('warns when the frozen parameter was not in force for the period', () => {
+  it('advierte cuando el parámetro congelado no regía en el período', () => {
     const liquidacion = createDemoLiquidacion();
     liquidacion.lineas[0] = {
       ...liquidacion.lineas[0],
@@ -91,7 +91,7 @@ describe('US5 - explanation and printing edge cases', () => {
     result.dispose();
   });
 
-  it('does not offer printing for drafts or annulled liquidations', () => {
+  it('no ofrece imprimir borradores ni liquidaciones anuladas', () => {
     const draft = mount({ ...createDemoLiquidacion(), estado: 'borrador' });
     expect(dom.window.document.getElementById('liq-print')).toBeNull();
     draft.dispose();
@@ -102,7 +102,7 @@ describe('US5 - explanation and printing edge cases', () => {
     annulled.dispose();
   });
 
-  it('uses frozen values for a closed paid period even if current parameters change', () => {
+  it('usa los valores congelados de un período cerrado y pagado aunque cambien los parámetros vigentes', () => {
     const parametros = {
       SALUD: {
         codigo: 'SALUD',
@@ -150,7 +150,7 @@ describe('US5 - explanation and printing edge cases', () => {
     result.dispose();
   });
 
-  it('warns when issuer data is missing but still renders the receipt', () => {
+  it('advierte si faltan datos del emisor pero igual muestra el comprobante', () => {
     const liquidacion = { ...createDemoLiquidacion(), emisor: undefined };
     const result = mount(liquidacion, { empresa: {} });
     expect(dom.window.document.querySelector('.liq-warning').textContent).toContain(
@@ -162,7 +162,7 @@ describe('US5 - explanation and printing edge cases', () => {
     result.dispose();
   });
 
-  it('restores the view and selection after cancelling the print dialog', () => {
+  it('restaura la vista y la selección al cancelar el diálogo de impresión', () => {
     const liquidacion = createDemoLiquidacion();
     const result = mount(liquidacion);
     const row = dom.window.document.querySelector('[data-line-id="l3"]');

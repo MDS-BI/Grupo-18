@@ -72,7 +72,7 @@ function isoDaysFromToday(days) {
 }
 
 describe('US2 - validación de contratos', () => {
-  it('rejects missing worker, salary, journey, type and dates', () => {
+  it('rechaza la falta de trabajador, sueldo, jornada, tipo y fechas', () => {
     const result = validarContrato({
       entityId: '',
       sueldoBase: 0,
@@ -88,7 +88,7 @@ describe('US2 - validación de contratos', () => {
     expect(result.errors.fechaInicio).toBeDefined();
   });
 
-  it('requires a term date for fixed-term contracts and validates its order', () => {
+  it('exige fecha de término en contratos a plazo fijo y valida su orden', () => {
     const worker = createWorker();
     const missingTerm = validarContrato(
       contractPayload(worker.entityId, { tipoContrato: 'plazo_fijo' })
@@ -105,7 +105,7 @@ describe('US2 - validación de contratos', () => {
     expect(reversed.errors.fechaTermino).toBeDefined();
   });
 
-  it('rejects an unknown worker', () => {
+  it('rechaza un trabajador desconocido', () => {
     const result = validarContrato(contractPayload('no-existe'));
     expect(result.valid).toBe(false);
     expect(result.errors.entityId).toBeDefined();
@@ -113,7 +113,7 @@ describe('US2 - validación de contratos', () => {
 });
 
 describe('US2 - historial y vigencia de contratos', () => {
-  it('stores both entityId and entity_id and marks the contract as vigente', () => {
+  it('guarda entityId y entity_id y marca el contrato como vigente', () => {
     const worker = createWorker();
     const contrato = crearContrato(contractPayload(worker.entityId), viewer);
 
@@ -123,7 +123,7 @@ describe('US2 - historial y vigencia de contratos', () => {
     expect(contrato.sueldoBase).toBe(1000000);
   });
 
-  it('selects the contract active on a date', () => {
+  it('elige el contrato vigente en una fecha', () => {
     const worker = createWorker();
     crearContrato(
       contractPayload(worker.entityId, {
@@ -139,7 +139,7 @@ describe('US2 - historial y vigencia de contratos', () => {
     expect(getContratoVigente(worker.entityId, '2023-12-31')).toBeNull();
   });
 
-  it('registers a salary change closing the previous contract the day before', () => {
+  it('registra un cambio de sueldo cerrando el contrato anterior el día previo', () => {
     const worker = createWorker();
     const original = crearContrato(contractPayload(worker.entityId), viewer);
 
@@ -159,7 +159,7 @@ describe('US2 - historial y vigencia de contratos', () => {
     expect(getContratoVigente(worker.entityId, '2024-08-01').id).toBe(cambio.id);
   });
 
-  it('returns one engine-shaped contract per worker for a date', () => {
+  it('devuelve un contrato por trabajador, en el formato del motor, para una fecha', () => {
     const worker = createWorker();
     const contrato = crearContrato(contractPayload(worker.entityId), viewer);
 
@@ -170,7 +170,7 @@ describe('US2 - historial y vigencia de contratos', () => {
     expect(vigente.sueldoBase).toBe(1000000);
   });
 
-  it('supports editing and terminating a contract', () => {
+  it('permite editar y terminar un contrato', () => {
     const worker = createWorker();
     const contrato = crearContrato(contractPayload(worker.entityId), viewer);
 
@@ -188,13 +188,13 @@ describe('US2 - historial y vigencia de contratos', () => {
 });
 
 describe('US2 - alertas de vencimiento', () => {
-  it('computes whole days to expiry using date-only values', () => {
+  it('calcula los días enteros hasta el vencimiento usando solo fechas', () => {
     expect(diasHastaVencimiento('2024-01-31', '2024-01-01')).toBe(30);
     expect(diasHastaVencimiento('2023-12-31', '2024-01-01')).toBe(-1);
     expect(diasHastaVencimiento('', '2024-01-01')).toBeNull();
   });
 
-  it('alerts contracts that expire within 30 days and flags expired ones', () => {
+  it('alerta los contratos que vencen en 30 días o menos y marca los vencidos', () => {
     const soon = createWorker('Contrato Pronto', 'TRAB-010');
     const later = createWorker('Contrato Lejano', 'TRAB-011');
     const expired = createWorker('Contrato Vencido', 'TRAB-012');
@@ -236,7 +236,7 @@ describe('US2 - alertas de vencimiento', () => {
     expect(summary.alertas.find((row) => row.contratoId === expiredContract.id).vencido).toBe(true);
   });
 
-  it('does not alert terminated contracts', () => {
+  it('no alerta los contratos terminados', () => {
     const worker = createWorker();
     const contrato = crearContrato(
       contractPayload(worker.entityId, {

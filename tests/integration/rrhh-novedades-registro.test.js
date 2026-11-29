@@ -93,8 +93,8 @@ afterEach(() => {
   dom.window.close();
 });
 
-describe('US14 - novedad registration form', () => {
-  it('renders the registration fields and a privacy notice without clinical fields', () => {
+describe('US3 - formulario de registro de novedades', () => {
+  it('muestra los campos de registro y un aviso de privacidad sin campos clínicos', () => {
     renderNovedadesView(root, {
       doc: document,
       viewer: { role: 'analista', usuario: 'Analista RRHH' },
@@ -111,7 +111,7 @@ describe('US14 - novedad registration form', () => {
     expect(document.getElementById('novedades-eligibility')).not.toBeNull();
   });
 
-  it('registers an hours-extra novedad in pending state', () => {
+  it('registra una novedad de horas extra en estado pendiente', () => {
     renderNovedadesView(root, {
       doc: document,
       viewer: { role: 'analista', usuario: 'Analista RRHH' },
@@ -139,7 +139,7 @@ describe('US14 - novedad registration form', () => {
     expect(feedback.textContent).toMatch(/pendiente/i);
   });
 
-  it('shows inline validation errors and persists nothing on invalid input', () => {
+  it('muestra errores junto a los campos y no guarda nada si los datos son inválidos', () => {
     renderNovedadesView(root, {
       doc: document,
       viewer: { role: 'analista' },
@@ -154,7 +154,7 @@ describe('US14 - novedad registration form', () => {
     expect(listNovedades()).toHaveLength(0);
   });
 
-  it('rejects dates outside the selected period', () => {
+  it('rechaza fechas fuera del período seleccionado', () => {
     renderNovedadesView(root, {
       doc: document,
       viewer: { role: 'analista' },
@@ -167,7 +167,7 @@ describe('US14 - novedad registration form', () => {
     expect(listNovedades()).toHaveLength(0);
   });
 
-  it('stores only type and days for medical leave and discards clinical text', () => {
+  it('guarda solo tipo y días de una licencia médica y descarta el texto clínico', () => {
     renderNovedadesView(root, {
       doc: document,
       viewer: { role: 'analista' },
@@ -187,7 +187,7 @@ describe('US14 - novedad registration form', () => {
     expect(JSON.stringify(row)).not.toMatch(/diagnost|cie-?10|tratamiento/i);
   });
 
-  it('paginates the novedades list at 25 rows and resets to page 1 on period change', () => {
+  it('pagina el listado de novedades en 25 filas y vuelve a la página 1 al cambiar de período', () => {
     asegurarPeriodo('2026-10');
     seedNovedades('2026-09');
     seedNovedades('2026-10');
@@ -217,7 +217,7 @@ describe('US14 - novedad registration form', () => {
     expect(rowCount()).toBe(25);
   });
 
-  it('shows a field error when the rejection reason is empty', () => {
+  it('muestra un error en el campo cuando el motivo de rechazo está vacío', () => {
     const novedad = crearNovedad(
       {
         trabajadorEntityId: entity.entity_id,

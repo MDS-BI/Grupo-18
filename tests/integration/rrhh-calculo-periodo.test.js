@@ -84,8 +84,8 @@ function calculate(extra = {}) {
   });
 }
 
-describe('US15 - payroll calculation for a period', () => {
-  it('calculates one liquidation per worker with an active contract', () => {
+describe('US4 - cálculo de planilla de un período', () => {
+  it('calcula una liquidación por trabajador con contrato vigente', () => {
     const result = calculate();
 
     expect(result.liquidaciones).toHaveLength(1);
@@ -100,7 +100,7 @@ describe('US15 - payroll calculation for a period', () => {
     });
   });
 
-  it('uses only approved novedades and ignores pending/rejected ones', () => {
+  it('usa solo novedades aprobadas e ignora las pendientes o rechazadas', () => {
     const result = calculate();
     const [liquidacion] = result.liquidaciones;
 
@@ -113,7 +113,7 @@ describe('US15 - payroll calculation for a period', () => {
     expect(liquidacion.novedadesAplicadas).not.toContain('nov-rechazada');
   });
 
-  it('blocks the calculation while pending novedades exist', () => {
+  it('bloquea el cálculo mientras existan novedades pendientes', () => {
     writeTable('novedades', [
       ...JSON.parse(localStorage.getItem('erp_rrhh:novedades')),
       novedad('nov-pendiente', 'pendiente', {
@@ -127,7 +127,7 @@ describe('US15 - payroll calculation for a period', () => {
     expect(listLiquidacionesPeriodo('2026-09')).toHaveLength(0);
   });
 
-  it('replaces the previous calculation instead of duplicating it', () => {
+  it('reemplaza el cálculo anterior en vez de duplicarlo', () => {
     calculate();
     calculate();
 
@@ -136,19 +136,19 @@ describe('US15 - payroll calculation for a period', () => {
     expect(stored[0].id).toBe('liq-2026-09-trab-a');
   });
 
-  it('marks the period as calculated', () => {
+  it('marca el período como calculado', () => {
     const result = calculate();
     expect(result.periodo.id).toBe('2026-09');
     const stored = JSON.parse(localStorage.getItem('erp_rrhh:periodos'));
     expect(stored.find((row) => row.id === '2026-09').estado).toBe('calculado');
   });
 
-  it('denies calculation to roles without permission', () => {
+  it('niega el cálculo a los roles sin permiso', () => {
     expect(() => calculate({ viewer: { role: 'jefatura' } })).toThrow(/permiso|puede calcular/i);
     expect(() => calculate({ viewer: { role: 'auditor' } })).toThrow(/permiso|puede calcular/i);
   });
 
-  it('excludes workers whose contract does not overlap the period', () => {
+  it('excluye a los trabajadores cuyo contrato no cubre el período', () => {
     const result = calculate({
       contratos: [
         {
@@ -163,7 +163,7 @@ describe('US15 - payroll calculation for a period', () => {
     expect(result.trabajadoresExcluidos).toHaveLength(2);
   });
 
-  it('includes a terminated contract that covered part of the period', () => {
+  it('incluye un contrato terminado que cubrió parte del período', () => {
     const result = calculate({
       contratos: [
         {
@@ -178,7 +178,7 @@ describe('US15 - payroll calculation for a period', () => {
     expect(result.liquidaciones[0].bases.diasTrabajados).toBe(15);
   });
 
-  it('rejects a calculation when a worker RUT is invalid', () => {
+  it('rechaza el cálculo cuando el RUT de un trabajador es inválido', () => {
     expect(() =>
       calculate({
         trabajadores: [{ ...trabajadorA, taxId: '12.345.678-9' }]

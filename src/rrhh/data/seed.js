@@ -71,6 +71,12 @@ import {
 
 export const SEED_LOADED_KEY = 'erp_rrhh:seedLoaded';
 export const SEED_CLOSED_PERIOD_KEY = 'erp_rrhh:seedClosedPeriod';
+/**
+ * Version of the demo dataset. Bump it whenever SEED_DATASET or the demo
+ * generators change, so browsers holding older demo data are told to update.
+ */
+export const SEED_VERSION = '2026-11-29';
+export const SEED_VERSION_KEY = 'erp_rrhh:seedVersion';
 export const SEED_DISABLE_FLAG = '__ERP_BASE_SEED_DISABLED__';
 
 /** Deliberately invalid; exported only for validation tests. */
@@ -1056,8 +1062,25 @@ export function loadSeedData({ reset = true, mark = true } = {}) {
   if (mark) {
     storage().setItem(SEED_LOADED_KEY, 'loaded');
     storage().setItem(SEED_CLOSED_PERIOD_KEY, 'loaded');
+    storage().setItem(SEED_VERSION_KEY, SEED_VERSION);
   }
   return getSeedSummary();
+}
+
+/** Version of the demo data stored in this browser, or null if unknown. */
+export function versionDatosPrueba() {
+  return storage()?.getItem(SEED_VERSION_KEY) || null;
+}
+
+/**
+ * True when this browser holds demo data from an older dataset version (or
+ * data loaded before versions existed). Nothing is replaced automatically:
+ * the administrator decides whether to restore, since it overwrites RR.HH. data.
+ */
+export function datosPruebaDesactualizados() {
+  if (isSeedDisabled() || !storage()) return false;
+  if (!storage().getItem(SEED_LOADED_KEY)) return false;
+  return versionDatosPrueba() !== SEED_VERSION;
 }
 
 export function restoreSeedData() {

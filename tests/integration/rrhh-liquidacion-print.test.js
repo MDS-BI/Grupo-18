@@ -103,8 +103,8 @@ function click(element) {
   element.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
 }
 
-describe('US5 - clean printing and PDF', () => {
-  it('offers a print action for a calculated liquidation', () => {
+describe('US5 - impresión limpia y PDF', () => {
+  it('ofrece la acción de imprimir para una liquidación calculada', () => {
     const result = mount();
     const button = dom.window.document.getElementById('liq-print');
     expect(button).not.toBeNull();
@@ -117,7 +117,7 @@ describe('US5 - clean printing and PDF', () => {
     result.dispose();
   });
 
-  it('restores the screen state after printing or cancelling the dialog', () => {
+  it('restaura el estado de la pantalla tras imprimir o cancelar el diálogo', () => {
     const result = mount();
     const selected = dom.window.document.querySelector('[data-line-id="l2"]');
     click(selected);
@@ -154,7 +154,7 @@ describe('US5 - clean printing and PDF', () => {
     result.dispose();
   });
 
-  it('uses matchMedia as a fallback when print events are unavailable', () => {
+  it('usa matchMedia como respaldo cuando no hay eventos de impresión', () => {
     let handler = null;
     const mediaQuery = {
       matches: false,
@@ -176,7 +176,7 @@ describe('US5 - clean printing and PDF', () => {
     controller.dispose();
   });
 
-  it('hides the print action for a draft and keeps it for a paid liquidation', () => {
+  it('oculta la acción de imprimir en un borrador y la mantiene en una liquidación pagada', () => {
     const draft = mount({ ...createDemoLiquidacion(), estado: 'borrador' });
     expect(dom.window.document.getElementById('liq-print')).toBeNull();
     draft.dispose();
@@ -191,7 +191,7 @@ describe('US5 - clean printing and PDF', () => {
     paid.dispose();
   });
 
-  it('includes company, worker, period, detail, totals, net pay and issue date in the printable content', () => {
+  it('incluye empresa, trabajador, período, detalle, totales, líquido y fecha de emisión en el contenido imprimible', () => {
     const liquidacion = createDemoLiquidacion();
     const result = mount(liquidacion, {
       empresa: {
@@ -230,7 +230,7 @@ describe('US5 - clean printing and PDF', () => {
     result.dispose();
   });
 
-  it('does not render editable or navigation controls inside the printable view', () => {
+  it('no muestra controles de edición ni de navegación en la vista imprimible', () => {
     const result = mount();
     const root = dom.window.document.getElementById('root');
     expect(root.querySelectorAll('input, select, textarea')).toHaveLength(0);
@@ -242,7 +242,7 @@ describe('US5 - clean printing and PDF', () => {
     result.dispose();
   });
 
-  it('declares print rules that isolate the comprobante and keep selected explanations', () => {
+  it('declara reglas de impresión que aíslan el comprobante y conservan las explicaciones seleccionadas', () => {
     expect(printRuleSet().length).toBeGreaterThan(0);
     expect(hasDecl('.print-clean .topbar', 'display', 'none')).toBe(true);
     expect(hasDecl('.print-clean .sidebar', 'display', 'none')).toBe(true);

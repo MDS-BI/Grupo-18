@@ -37,8 +37,8 @@ afterEach(() => {
   store.clear();
 });
 
-describe('RRHH liquidation read model', () => {
-  it('formats Chilean pesos, dates and percentages consistently', () => {
+describe('Modelo de lectura de la liquidación', () => {
+  it('formatea pesos chilenos, fechas y porcentajes de forma consistente', () => {
     expect(formatMoney(1200000)).toBe('$1.200.000');
     expect(formatMoney(0)).toBe('$0');
     expect(formatMoney('1545000')).toBe('$1.545.000');
@@ -49,7 +49,7 @@ describe('RRHH liquidation read model', () => {
     expect(formatFactor(1.5)).toBe('1,5');
   });
 
-  it('builds and validates a demo liquidation with consistent totals', () => {
+  it('construye y valida una liquidación de ejemplo con totales consistentes', () => {
     const liquidacion = createDemoLiquidacion();
     expect(validateLiquidacion(liquidacion).valid).toBe(true);
     expect(liquidacion.lineas.length).toBeGreaterThan(0);
@@ -61,7 +61,7 @@ describe('RRHH liquidation read model', () => {
     });
   });
 
-  it('derives the explanation for an automatic line', () => {
+  it('obtiene la explicación de una línea automática', () => {
     const liquidacion = createDemoLiquidacion();
     const line = liquidacion.lineas.find((item) => item.concepto === 'Gratificación legal');
     const explanation = lineExplanation(line, liquidacion.periodo);
@@ -78,7 +78,7 @@ describe('RRHH liquidation read model', () => {
     expect(explanation.advertencias).toEqual([]);
   });
 
-  it('shows the registered reason for a manual line instead of a formula', () => {
+  it('muestra el motivo registrado de una línea manual en vez de una fórmula', () => {
     const liquidacion = createDemoLiquidacion();
     const line = liquidacion.lineas.find((item) => item.manual);
     const explanation = lineExplanation(line, liquidacion.periodo);
@@ -90,7 +90,7 @@ describe('RRHH liquidation read model', () => {
     expect(explanation.advertencias).toEqual([]);
   });
 
-  it('warns without omitting a line that lacks a legal parameter', () => {
+  it('advierte, sin omitirla, cuando una línea no tiene parámetro legal', () => {
     const liquidacion = createDemoLiquidacion();
     const line = { ...liquidacion.lineas[0], parametroLegal: null };
     const explanation = lineExplanation(line, liquidacion.periodo);
@@ -100,7 +100,7 @@ describe('RRHH liquidation read model', () => {
     expect(explanation.montoTexto).toBe(formatMoney(line.monto));
   });
 
-  it('flags a legal parameter that was not in force for the period', () => {
+  it('marca un parámetro legal que no regía en el período', () => {
     const liquidacion = createDemoLiquidacion();
     const line = {
       ...liquidacion.lineas[0],
@@ -115,7 +115,7 @@ describe('RRHH liquidation read model', () => {
     expect(explanation.advertencias.join(' ')).toContain('no estaba vigente');
   });
 
-  it('flags a legacy line without a frozen snapshot', () => {
+  it('marca una línea antigua sin copia congelada', () => {
     const liquidacion = createDemoLiquidacion();
     const line = {
       ...liquidacion.lineas[0],
@@ -127,7 +127,7 @@ describe('RRHH liquidation read model', () => {
     expect(explanation.advertencias.join(' ')).toContain('snapshot');
   });
 
-  it('rejects malformed liquidations and manual lines without a reason', () => {
+  it('rechaza liquidaciones mal formadas y líneas manuales sin motivo', () => {
     expect(validateLiquidacion(null).valid).toBe(false);
     expect(validateLiquidacion({ ...createDemoLiquidacion(), trabajador: {} }).valid).toBe(false);
     const liquidacion = createDemoLiquidacion();
@@ -141,8 +141,8 @@ describe('RRHH liquidation read model', () => {
   });
 });
 
-describe('RRHH liquidation calculation and snapshot', () => {
-  it('freezes the legal parameter values at calculation time and persists them', () => {
+describe('Cálculo de la liquidación y copia congelada', () => {
+  it('congela los valores de los parámetros legales al calcular y los guarda', () => {
     const parametros = {
       AFP: {
         codigo: 'AFP',
@@ -187,7 +187,7 @@ describe('RRHH liquidation calculation and snapshot', () => {
     expect(lineExplanation(stored.lineas[0], stored.periodo).tasaTexto).toBe('10%');
   });
 
-  it('returns a saved liquidation by id and a demo when the store is empty', () => {
+  it('devuelve una liquidación guardada por id y una de ejemplo si no hay datos', () => {
     const saved = saveLiquidacion(createDemoLiquidacion());
     expect(loadLiquidacion(saved.id).id).toBe(saved.id);
     expect(loadLiquidacion('missing')).toBeNull();
@@ -196,7 +196,7 @@ describe('RRHH liquidation calculation and snapshot', () => {
     expect(loadLiquidacion().id).toBe(createDemoLiquidacion().id);
   });
 
-  it('classifies parameter validity against the period end', () => {
+  it('clasifica la vigencia del parámetro respecto del fin del período', () => {
     const periodo = { fechaFin: '2026-09-30' };
     expect(parameterStatus(null, periodo)).toBe('sin-parametro');
     expect(parameterStatus({ fechaVigencia: '2026-01-01' }, periodo)).toBe('sin-snapshot');

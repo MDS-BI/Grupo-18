@@ -166,9 +166,7 @@ describe('Navegación por rol', () => {
   }
 
   it('muestra las pestañas nuevas según el rol', () => {
-    expect(visibles('administrador')).toEqual(
-      expect.arrayContaining(['vacaciones', 'reportes'])
-    );
+    expect(visibles('administrador')).toEqual(expect.arrayContaining(['vacaciones', 'reportes']));
     expect(visibles('administrador')).not.toContain('cargas');
     expect(visibles('jefatura')).toEqual(expect.arrayContaining(['vacaciones', 'reportes']));
     expect(visibles('jefatura')).not.toContain('cargas');

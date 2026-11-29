@@ -1,5 +1,5 @@
 import { loadModuleConfig, setActiveConfig, getConfig } from './module-config.js';
-import { applyTheme } from './components/shell.js';
+import { applyTheme, renderLogo } from './components/shell.js';
 import { validateDemoCredentials } from './rrhh/seguridad/auth.js';
 import {
   completeLoginSession,
@@ -8,7 +8,11 @@ import {
   setSession,
   getSession
 } from './rrhh/seguridad/session.js';
-import { ensureSeedOnFirstBoot, restoreSeedData } from './rrhh/data/seed.js';
+import {
+  datosPruebaDesactualizados,
+  ensureSeedOnFirstBoot,
+  restoreSeedData
+} from './rrhh/data/seed.js';
 import { listTrabajadores } from './rrhh/utils/trabajadores-service.js';
 import { renderRrhhWorkspace } from './rrhh/views/rrhh-router.js';
 import { createPasswordToggle } from './rrhh/components/password-toggle.js';
@@ -74,6 +78,26 @@ function updateSeedControl() {
     feedback.hidden = true;
     feedback.textContent = '';
   }
+  updateSeedVersionNotice(allowed);
+}
+
+/** Tell the administrator when this browser holds an older version of the demo data. */
+function updateSeedVersionNotice(allowed) {
+  const aviso = qs('rrhh-seed-update');
+  if (!aviso) return;
+  const mostrar = allowed && datosPruebaDesactualizados();
+  aviso.hidden = !mostrar;
+  if (!mostrar || aviso.dataset.listo) return;
+  aviso.textContent =
+    'Hay una versión nueva de los datos de prueba. Este navegador tiene datos anteriores, por eso puede ver trabajadores o registros distintos a los del resto del equipo. ';
+  const actualizar = document.createElement('button');
+  actualizar.type = 'button';
+  actualizar.id = 'rrhh-seed-update-btn';
+  actualizar.className = 'button button-secondary button-small';
+  actualizar.textContent = 'Actualizar datos de prueba';
+  actualizar.addEventListener('click', handleSeedDataRestore);
+  aviso.appendChild(actualizar);
+  aviso.dataset.listo = 'true';
 }
 
 function showRoleRequired() {
@@ -241,6 +265,7 @@ function handleSeedDataRestore() {
     const summary = restoreSeedData();
     if (!summary) throw new Error('Carga de datos de prueba deshabilitada.');
     goAfterAuth(activeTab);
+    updateSeedControl();
     if (fb) {
       fb.hidden = false;
       fb.textContent = `Cargados: ${summary.trabajadores} trabajadores, ${summary.contratos} contratos.`;
@@ -336,6 +361,9 @@ export async function initApp(result, _options = {}) {
   setActiveConfig(normalized.config || null);
   modelConfig = getConfig();
   applyTheme(modelConfig);
+  // Monogram of the module name next to the brand in the top bar.
+  const logo = document.getElementById('logo-mark');
+  if (logo) renderLogo(logo, modelConfig.moduleName);
   ensureSeedOnFirstBoot();
   bindEvents();
   showConfigErrors(normalized.errors);
