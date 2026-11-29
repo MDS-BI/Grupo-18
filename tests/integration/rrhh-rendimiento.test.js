@@ -48,8 +48,8 @@ function buildWorkers(count = 200) {
   return { trabajadores, contratos };
 }
 
-describe('US15 - performance and employer-cost aggregation', () => {
-  it('calculates 200 workers in less than one second', () => {
+describe('US4 - rendimiento y agregación del costo empleador', () => {
+  it('calcula 200 trabajadores en menos de un segundo', () => {
     const { trabajadores, contratos } = buildWorkers();
     const started = Date.now();
     const result = calcularPeriodo({
@@ -71,7 +71,7 @@ describe('US15 - performance and employer-cost aggregation', () => {
     }
   });
 
-  it('aggregates employer cost by cost center without exposing salaries', () => {
+  it('agrega el costo empleador por centro de costo sin exponer sueldos', () => {
     const { trabajadores, contratos } = buildWorkers(20);
     const { liquidaciones } = calcularPeriodo({
       periodo: '2026-09',

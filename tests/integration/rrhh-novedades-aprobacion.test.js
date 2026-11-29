@@ -67,8 +67,8 @@ afterEach(() => {
   dom.window.close();
 });
 
-describe('US14 - individual approval and rejection', () => {
-  it('lets Jefatura approve a novedad and updates the visible state and eligibility', () => {
+describe('US3 - aprobación y rechazo individual', () => {
+  it('permite a la Jefatura aprobar una novedad y actualiza el estado visible y la elegibilidad', () => {
     const novedad = createNovedad();
     const controller = renderNovedadesView(root, {
       doc: document,
@@ -88,7 +88,7 @@ describe('US14 - individual approval and rejection', () => {
     expect(controller.getPeriodo()).toBe('2026-09');
   });
 
-  it('requires a motive to reject and only pending novedades block eligibility', () => {
+  it('exige motivo para rechazar y solo las novedades pendientes bloquean la elegibilidad', () => {
     const novedad = createNovedad();
     renderNovedadesView(root, {
       doc: document,
@@ -112,7 +112,7 @@ describe('US14 - individual approval and rejection', () => {
     expect(document.getElementById('novedades-summary').textContent).toMatch(/Rechazadas/i);
   });
 
-  it('does not expose approval actions to an analyst', () => {
+  it('no muestra acciones de aprobación al analista', () => {
     createNovedad();
     renderNovedadesView(root, {
       doc: document,
@@ -123,7 +123,7 @@ describe('US14 - individual approval and rejection', () => {
     expect(document.querySelector('.rrhh-reject')).toBeNull();
   });
 
-  it('exposes only approved novedades to later processing', () => {
+  it('entrega solo las novedades aprobadas al procesamiento posterior', () => {
     const aprobada = createNovedad({ cantidad: 4 });
     const pendiente = createNovedad({
       cantidad: 2,
@@ -150,7 +150,7 @@ describe('US14 - individual approval and rejection', () => {
     expect([aprobada.id, pendiente.id, rechazada.id]).toHaveLength(3);
   });
 
-  it('does not allow correcting a rejected novedad in place', () => {
+  it('no permite corregir en el mismo registro una novedad rechazada', () => {
     const novedad = createNovedad();
     rechazarNovedad(novedad.id, { role: 'jefatura', usuario: 'Jefatura' }, 'Falta detalle');
     renderNovedadesView(root, {

@@ -2,7 +2,7 @@
 
 **Propósito**: describir, archivo por archivo y caso por caso, la batería de pruebas automatizadas que acompaña al MVP, de modo que una implementación regenerada desde estos specs reproduzca **las mismas pruebas** y no un subconjunto. Materializa SC-030: todas las historias incluidas (US1–US8, US10 y US12) cuentan con pruebas automatizadas que pasan con `npm run test:run`.
 
-**Total esperado**: 49 archivos de prueba y 402 casos (`it`/`test`), todos en verde con `npm run test:run`.
+**Total esperado**: 49 archivos de prueba y 407 casos (`it`/`test`), todos en verde con `npm run test:run`.
 
 ## Entorno de pruebas
 
@@ -41,7 +41,7 @@
 | `tests/integration/rrhh-trabajadores-busqueda.test.js` | Integración | US1 | 5 |
 | `tests/integration/rrhh-vacaciones-cargas-reportes.test.js` | Integración | US1, US3, US4, US7, US8, US10 (pantallas) | 8 |
 | `tests/integration/rrhh-ver-liquidacion.test.js` | Integración | US5 | 2 |
-| `tests/integration/workspace-shell.test.js` | Integración | Transversal (infraestructura, configuración, interfaz común) | 5 |
+| `tests/integration/workspace-shell.test.js` | Integración | Transversal (infraestructura, configuración, interfaz común) | 7 |
 | `tests/unit/module-config.test.js` | Unitaria | Transversal (infraestructura, configuración, interfaz común) | 22 |
 | `tests/unit/rrhh-auditoria.test.js` | Unitaria | US6 | 6 |
 | `tests/unit/rrhh-calculo-parametros.test.js` | Unitaria | US12 | 10 |
@@ -59,13 +59,13 @@
 | `tests/unit/rrhh-periodos.test.js` | Unitaria | US4 | 11 |
 | `tests/unit/rrhh-reportes.test.js` | Unitaria | US10 | 7 |
 | `tests/unit/rrhh-rut.test.js` | Unitaria | US1 | 6 |
-| `tests/unit/rrhh-seed.test.js` | Unitaria | Transversal (infraestructura, configuración, interfaz común) | 8 |
+| `tests/unit/rrhh-seed.test.js` | Unitaria | Transversal (infraestructura, configuración, interfaz común) | 11 |
 | `tests/unit/rrhh-seguridad.test.js` | Unitaria | US6 | 15 |
 | `tests/unit/rrhh-trabajadores.test.js` | Unitaria | US1 | 13 |
 | `tests/unit/rrhh-vacaciones.test.js` | Unitaria | US7 | 16 |
 | `tests/unit/storage.test.js` | Unitaria | Transversal (infraestructura, configuración, interfaz común) | 34 |
 | `tests/unit/utils-format.test.js` | Unitaria | Transversal (infraestructura, configuración, interfaz común) | 3 |
-| **Total** | | | **402** |
+| **Total** | | | **407** |
 
 ## Casos por archivo
 
@@ -75,7 +75,7 @@ Cada viñeta es un caso que debe existir con esa intención (el título puede va
 
 Historia: US6 · 10 caso(s).
 
-- **Login flow (demo)**
+- **Flujo de inicio de sesión (demo)**
   - muestra credenciales demo en pantalla
   - muestra error con credenciales inválidas
   - inicia sesión como administrador y muestra workspace RRHH
@@ -100,13 +100,13 @@ Historia: US3 · 3 caso(s).
 
 Historia: US6 · 8 caso(s).
 
-- **US6 - automatic audit of sensitive consultations and changes**
-  - audits every creation and state change with actor, role, date and record
-  - audits sensitive reads of salaries, bank accounts and union dues
-  - audits denied attempts without storing sensitive values
-  - rejects editing or deleting audit records
-  - renders the audit log for Auditoria and filters by table
-  - denies the audit view to a role without permission
+- **US6 - auditoría automática de consultas y cambios sensibles**
+  - audita cada creación y cambio de estado con actor, rol, fecha y registro
+  - audita las lecturas sensibles de sueldos, cuentas bancarias y cuotas sindicales
+  - audita los intentos denegados sin guardar valores sensibles
+  - rechaza editar o eliminar registros de auditoría
+  - muestra la bitácora en Auditoría y filtra por tabla
+  - niega la vista de auditoría a un rol sin permiso
   - pagina la bitácora en 25 registros y usa la grilla de 6 columnas
   - muestra la fecha y hora de auditoría en hora local
 
@@ -114,28 +114,28 @@ Historia: US6 · 8 caso(s).
 
 Historia: US4 · 9 caso(s).
 
-- **US15 - payroll calculation for a period**
-  - calculates one liquidation per worker with an active contract
-  - uses only approved novedades and ignores pending/rejected ones
-  - blocks the calculation while pending novedades exist
-  - replaces the previous calculation instead of duplicating it
-  - marks the period as calculated
-  - denies calculation to roles without permission
-  - excludes workers whose contract does not overlap the period
-  - includes a terminated contract that covered part of the period
-  - rejects a calculation when a worker RUT is invalid
+- **US4 - cálculo de planilla de un período**
+  - calcula una liquidación por trabajador con contrato vigente
+  - usa solo novedades aprobadas e ignora las pendientes o rechazadas
+  - bloquea el cálculo mientras existan novedades pendientes
+  - reemplaza el cálculo anterior en vez de duplicarlo
+  - marca el período como calculado
+  - niega el cálculo a los roles sin permiso
+  - excluye a los trabajadores cuyo contrato no cubre el período
+  - incluye un contrato terminado que cubrió parte del período
+  - rechaza el cálculo cuando el RUT de un trabajador es inválido
 
 ### `tests/integration/rrhh-cierre-periodo.test.js`
 
 Historia: US4 · 6 caso(s).
 
-- **US15 - period closure, frozen values and read-only history**
-  - freezes UF, UTM, IMM and the complete legal parameter snapshot
-  - blocks recalculation and state changes after closing
-  - keeps existing liquidations unchanged after closing and adding parameters
-  - does not allow a closed period to be reopened or recalculated
-  - rejects closing a period that is already closed
-  - rejects an invalid period record before saving
+- **US4 - cierre del período, valores congelados e historial de solo lectura**
+  - congela UF, UTM, IMM y la copia completa de los parámetros legales
+  - bloquea el recálculo y los cambios de estado después del cierre
+  - mantiene intactas las liquidaciones tras cerrar y agregar parámetros
+  - no permite reabrir ni recalcular un período cerrado
+  - rechaza cerrar un período que ya está cerrado
+  - rechaza un período inválido antes de guardarlo
 
 ### `tests/integration/rrhh-fichas-cargas-fechas.test.js`
 
@@ -161,12 +161,12 @@ Historia: US1, US3, US4, US7, US8, US10 (pantallas) · 11 caso(s).
 
 Historia: US4 · 11 caso(s).
 
-- **US15 - liquidation approval, payment, annulment and traceability**
-  - approves and pays a calculated liquidation with actor and timestamps
-  - rejects invalid transitions
-  - annuls a calculated liquidation with a mandatory motive
-  - records user, role and action for every lifecycle change and sensitive read
-  - drives the same lifecycle from the liquidation view
+- **US4 - aprobación, pago, anulación y trazabilidad de liquidaciones**
+  - aprueba y paga una liquidación calculada con actor y marcas de tiempo
+  - rechaza las transiciones inválidas
+  - anula una liquidación calculada con motivo obligatorio
+  - registra usuario, rol y acción en cada cambio de estado y lectura sensible
+  - recorre el mismo ciclo de vida desde la vista de la liquidación
 - **UI de cálculo de planilla**
   - mantiene resultados y feedback en Planilla y no navega automáticamente tras calcular
   - navega a Liquidaciones solo al pulsar el botón explícito con el período elegido
@@ -179,79 +179,79 @@ Historia: US4 · 11 caso(s).
 
 Historia: US4 · 7 caso(s).
 
-- **US5 - explanation and printing edge cases**
-  - shows a manual line reason instead of a formula without omitting the line
-  - keeps a line that has no legal parameter and displays a clear warning
-  - warns when the frozen parameter was not in force for the period
-  - does not offer printing for drafts or annulled liquidations
-  - uses frozen values for a closed paid period even if current parameters change
-  - warns when issuer data is missing but still renders the receipt
-  - restores the view and selection after cancelling the print dialog
+- **US5 - casos límite de explicación e impresión**
+  - muestra el motivo de una línea manual en vez de una fórmula, sin omitir la línea
+  - conserva una línea sin parámetro legal y muestra una advertencia clara
+  - advierte cuando el parámetro congelado no regía en el período
+  - no ofrece imprimir borradores ni liquidaciones anuladas
+  - usa los valores congelados de un período cerrado y pagado aunque cambien los parámetros vigentes
+  - advierte si faltan datos del emisor pero igual muestra el comprobante
+  - restaura la vista y la selección al cancelar el diálogo de impresión
 
 ### `tests/integration/rrhh-liquidacion-print.test.js`
 
 Historia: US5 · 9 caso(s).
 
-- **US5 - clean printing and PDF**
-  - offers a print action for a calculated liquidation
-  - restores the screen state after printing or cancelling the dialog
+- **US5 - impresión limpia y PDF**
+  - ofrece la acción de imprimir para una liquidación calculada
+  - restaura el estado de la pantalla tras imprimir o cancelar el diálogo
   - mueve el detalle de Ver liquidación a la hoja de impresión y lo devuelve después
-  - uses matchMedia as a fallback when print events are unavailable
-  - hides the print action for a draft and keeps it for a paid liquidation
-  - includes company, worker, period, detail, totals, net pay and issue date in the printable content
+  - usa matchMedia como respaldo cuando no hay eventos de impresión
+  - oculta la acción de imprimir en un borrador y la mantiene en una liquidación pagada
+  - incluye empresa, trabajador, período, detalle, totales, líquido y fecha de emisión en el contenido imprimible
   - no repite el cargo cuando un dato guardado lo trae también como departamento
-  - does not render editable or navigation controls inside the printable view
-  - declares print rules that isolate the comprobante and keep selected explanations
+  - no muestra controles de edición ni de navegación en la vista imprimible
+  - declara reglas de impresión que aíslan el comprobante y conservan las explicaciones seleccionadas
 
 ### `tests/integration/rrhh-novedades-aprobacion.test.js`
 
 Historia: US3 · 5 caso(s).
 
-- **US14 - individual approval and rejection**
-  - lets Jefatura approve a novedad and updates the visible state and eligibility
-  - requires a motive to reject and only pending novedades block eligibility
-  - does not expose approval actions to an analyst
-  - exposes only approved novedades to later processing
-  - does not allow correcting a rejected novedad in place
+- **US3 - aprobación y rechazo individual**
+  - permite a la Jefatura aprobar una novedad y actualiza el estado visible y la elegibilidad
+  - exige motivo para rechazar y solo las novedades pendientes bloquean la elegibilidad
+  - no muestra acciones de aprobación al analista
+  - entrega solo las novedades aprobadas al procesamiento posterior
+  - no permite corregir en el mismo registro una novedad rechazada
 
 ### `tests/integration/rrhh-novedades-cascade.test.js`
 
 Historia: US3 · 4 caso(s).
 
-- **US14 - worker link and historical preservation**
-  - requires the novedad to reference an existing worker entity
-  - preserves the worker, documents, novedades and contracts after desvinculación
-  - blocks desvinculación while the worker has pending novedades
-  - leaves direct reports without a jefatura
+- **US3 - vínculo con el trabajador y conservación del historial**
+  - exige que la novedad haga referencia a un trabajador existente
+  - conserva al trabajador, sus documentos, novedades y contratos después de la desvinculación
+  - bloquea la desvinculación mientras el trabajador tenga novedades pendientes
+  - deja a los subordinados sin jefatura
 
 ### `tests/integration/rrhh-novedades-edge-cases.test.js`
 
 Historia: US3 · 10 caso(s).
 
-- **US14 - novedades edge cases**
-  - blocks registration in a closed period
-  - blocks approval, rejection and annulment in a closed period
-  - rejects approval when the actor role is not Jefatura
-  - requires a rejection motive and keeps rejected records immutable
-  - detects duplicate novedades for the same worker, period and range
-  - rejects dates outside the period and incoherent ranges
-  - rejects references to a worker entity that does not exist
-  - accepts an absence without clinical justification
-  - keeps the stored record unchanged when a correction fails validation
-  - keeps annulled novedades instead of deleting them
+- **US3 - casos límite de novedades**
+  - bloquea el registro en un período cerrado
+  - bloquea aprobar, rechazar y anular en un período cerrado
+  - rechaza la aprobación cuando el rol del actor no es Jefatura
+  - exige motivo de rechazo y mantiene inmutables los registros rechazados
+  - detecta novedades duplicadas del mismo trabajador, período y rango
+  - rechaza fechas fuera del período y rangos incoherentes
+  - rechaza referencias a un trabajador que no existe
+  - acepta una ausencia sin justificación clínica
+  - mantiene intacto el registro guardado cuando una corrección no pasa la validación
+  - conserva las novedades anuladas en vez de eliminarlas
 
 ### `tests/integration/rrhh-novedades-registro.test.js`
 
 Historia: US3 · 7 caso(s).
 
-- **US14 - novedad registration form**
-  - renders the registration fields and a privacy notice without clinical fields
-  - registers an hours-extra novedad in pending state
-  - shows inline validation errors and persists nothing on invalid input
-  - rejects dates outside the selected period
-  - stores only type and days for medical leave and discards clinical text
-  - paginates the novedades list at 25 rows and resets to page 1 on period change
-  - shows a field error when the rejection reason is empty
+- **US3 - formulario de registro de novedades**
+  - muestra los campos de registro y un aviso de privacidad sin campos clínicos
+  - registra una novedad de horas extra en estado pendiente
+  - muestra errores junto a los campos y no guarda nada si los datos son inválidos
+  - rechaza fechas fuera del período seleccionado
+  - guarda solo tipo y días de una licencia médica y descarta el texto clínico
+  - pagina el listado de novedades en 25 filas y vuelve a la página 1 al cambiar de período
+  - muestra un error en el campo cuando el motivo de rechazo está vacío
 
 ### `tests/integration/rrhh-panel-lateral-us1.test.js`
 
@@ -289,30 +289,30 @@ Historia: Transversal (infraestructura, configuración, interfaz común) · 3 ca
 
 Historia: US12 · 5 caso(s).
 
-- **US15 - versioned legal parameters by validity date**
-  - resolves each parameter version against the requested date
-  - applies a validity change only to later periods
-  - keeps the stored snapshot of an earlier period untouched
-  - does not leak later parameter versions into earlier periods
-  - rejects incomplete parameter versions
+- **US12 - parámetros legales versionados por fecha de vigencia**
+  - resuelve cada versión del parámetro según la fecha consultada
+  - aplica un cambio de vigencia solo a los períodos posteriores
+  - mantiene intacta la copia guardada de un período anterior
+  - no aplica versiones posteriores de un parámetro a períodos anteriores
+  - rechaza versiones incompletas de parámetros
 
 ### `tests/integration/rrhh-periodos.test.js`
 
 Historia: US4 · 4 caso(s).
 
-- **US14 - period management view**
-  - lets Jefatura open a period and then close it
-  - shows a closed period as read-only for an analyst
-  - blocks operations once the period is closed
-  - reports invalid period input without creating a record
+- **US4 - pantalla de gestión de períodos**
+  - permite a la Jefatura abrir un período y luego cerrarlo
+  - muestra un período cerrado como solo lectura para el analista
+  - bloquea las operaciones una vez cerrado el período
+  - informa un período inválido sin crear ningún registro
 
 ### `tests/integration/rrhh-rendimiento.test.js`
 
 Historia: Transversal (infraestructura, configuración, interfaz común) · 2 caso(s).
 
-- **US15 - performance and employer-cost aggregation**
-  - calculates 200 workers in less than one second
-  - aggregates employer cost by cost center without exposing salaries
+- **US4 - rendimiento y agregación del costo empleador**
+  - calcula 200 trabajadores en menos de un segundo
+  - agrega el costo empleador por centro de costo sin exponer sueldos
 
 ### `tests/integration/rrhh-representado-layout.test.js`
 
@@ -341,12 +341,12 @@ Historia: US1, US3, US4, US7, US8, US10 (pantallas) · 8 caso(s).
 
 Historia: US6 · 5 caso(s).
 
-- **US6 - Jefatura scope and sensitive-data restrictions**
-  - shows only the novedades of the Jefatura team
-  - does not let Jefatura access liquidations or salary data
-  - enforces the same restrictions at the data layer
-  - does not expose hidden teams to Jefatura through the period selector
-  - keeps the Jefatura role unable to calculate or approve liquidations
+- **US6 - alcance de la Jefatura y restricciones de datos sensibles**
+  - muestra solo las novedades del equipo de la Jefatura
+  - no permite a la Jefatura acceder a liquidaciones ni sueldos
+  - aplica las mismas restricciones en la capa de datos
+  - no muestra equipos ajenos a la Jefatura a través del selector de período
+  - impide que la Jefatura calcule o apruebe liquidaciones
 
 ### `tests/integration/rrhh-trabajador-liquidaciones.test.js`
 
@@ -364,7 +364,7 @@ Historia: US1 · 5 caso(s).
   - cambia el control activo y limpia la consulta anterior
   - filtra al instante con el desplegable de cargos y lo reinicia al salir
   - aplica el alcance de jefatura a todos los criterios
-  - paginates workers at 25 rows, preserves the search and resets on a new query
+  - pagina los trabajadores en 25 filas, conserva la búsqueda y reinicia con una consulta nueva
 
 ### `tests/integration/rrhh-vacaciones-cargas-reportes.test.js`
 
@@ -393,11 +393,14 @@ Historia: US5 · 2 caso(s).
 
 ### `tests/integration/workspace-shell.test.js`
 
-Historia: Transversal (infraestructura, configuración, interfaz común) · 5 caso(s).
+Historia: Transversal (infraestructura, configuración, interfaz común) · 7 caso(s).
 
-- **RRHH-only workspace shell**
+- **Marco del espacio de trabajo solo RR.HH.**
   - muestra la pantalla de login al iniciar sin sesión
-  - aplica el acento configurado sin renderizar el shell completo
+  - aplica el acento configurado y dibuja el monograma sin el shell completo
+- **Aviso de datos de prueba desactualizados**
+  - avisa al administrador cuando los datos son de una versión anterior
+  - no muestra el aviso a otros roles
 - **Verificación estructural T152/SC-031 de src/styles.css**
   - cubre 768 px con reglas responsive y 1920 px con el layout base
   - usa ancho completo con tope y confina el scroll a tablas y listas anchas
@@ -407,84 +410,84 @@ Historia: Transversal (infraestructura, configuración, interfaz común) · 5 ca
 
 Historia: Transversal (infraestructura, configuración, interfaz común) · 22 caso(s).
 
-- **module-config**
-  - falls back to built-in defaults when no configuration is provided
-  - returns defaults for undefined configuration too
-  - accepts a complete sales-style profile
-  - reports an invalid module name instead of failing silently
-  - rejects unknown custom field types
-  - rejects custom field keys colliding with base fields
-  - rejects select fields without options
-  - rejects duplicate custom field keys per target
-  - rejects lifecycle transitions referencing unknown statuses
-  - keeps unspecified labels at their defaults
-  - treats null lifecycle as free-form status
-  - loadModuleConfig reflects the userConfig slot (null by default)
-  - exposes active config and label helpers after setActiveConfig
-  - supports all declared field types
-- **theme**
-  - provides a default accent color when no theme is configured
-  - accepts a six-digit hex accent color
-  - accepts a three-digit hex accent color with AA contrast
-  - accepts uppercase hex digits with AA contrast
-  - rejects light accent colors that fail AA contrast and keeps the default
-  - rejects non-hex accent colors and keeps the default
-  - rejects a non-object theme and keeps defaults
-  - keeps the default accent when accentColor is omitted
+- **Configuración del módulo**
+  - usa los valores por defecto cuando no hay configuración
+  - devuelve los valores por defecto también con configuración indefinida
+  - acepta un perfil completo de otro tipo de módulo (ventas)
+  - informa un nombre de módulo inválido en vez de fallar sin aviso
+  - rechaza tipos de campo personalizado desconocidos
+  - rechaza claves de campo personalizado que chocan con campos base
+  - rechaza campos de selección sin opciones
+  - rechaza claves de campo personalizado duplicadas en un mismo destino
+  - rechaza transiciones de ciclo de vida que usan estados desconocidos
+  - mantiene en su valor por defecto las etiquetas no indicadas
+  - trata un ciclo de vida nulo como estado de texto libre
+  - loadModuleConfig refleja userConfig (nulo por defecto)
+  - expone la configuración activa y las etiquetas después de setActiveConfig
+  - admite todos los tipos de campo declarados
+- **Tema**
+  - entrega un color de acento por defecto cuando no hay tema configurado
+  - acepta un color de acento hexadecimal de seis dígitos
+  - acepta un color de acento hexadecimal de tres dígitos con contraste AA
+  - acepta dígitos hexadecimales en mayúsculas con contraste AA
+  - rechaza colores de acento claros sin contraste AA y mantiene el valor por defecto
+  - rechaza colores de acento no hexadecimales y mantiene el valor por defecto
+  - rechaza un tema que no es objeto y mantiene los valores por defecto
+  - mantiene el acento por defecto cuando falta accentColor
 
 ### `tests/unit/rrhh-auditoria.test.js`
 
 Historia: US6 · 6 caso(s).
 
-- **US6 - insert-only audit log**
-  - persists user, role, timestamp, action and affected record
-  - never stores field values, only field names
-  - keeps insertion order and supports filters
-  - supports date-range queries
-  - records sensitive queries as ver_sensible
-  - rejects every attempt to edit or delete an entry
+- **US6 - bitácora de solo inserción**
+  - guarda usuario, rol, marca de tiempo, acción y registro afectado
+  - nunca guarda valores de campos, solo sus nombres
+  - conserva el orden de inserción y permite filtros
+  - permite consultas por rango de fechas
+  - registra las consultas sensibles como ver_sensible
+  - rechaza todo intento de editar o eliminar un registro
 
 ### `tests/unit/rrhh-calculo-parametros.test.js`
 
 Historia: US12 · 10 caso(s).
 
-- **US15 - legal parameter resolution by validity date**
-  - selects the newest parameter valid on the requested date
-  - does not return a parameter before its validity starts
-  - respects vigenciaHasta and returns null for unknown codes
-  - resolves values with fallbacks and percentage conversion
-  - maps every code valid on a date
-  - freezes parameters with source and validity metadata
-- **US15 - taxable caps and income-tax brackets**
-  - exposes the legal caps
-  - resolves bracket boundaries without gaps
-  - uses the official brackets and factors
-  - returns null for an invalid taxable base
+- **US12 - resolución de parámetros legales por fecha de vigencia**
+  - elige el parámetro más reciente vigente en la fecha consultada
+  - no devuelve un parámetro antes de que empiece su vigencia
+  - respeta vigenciaHasta y devuelve null para códigos desconocidos
+  - resuelve valores con respaldo y conversión de porcentajes
+  - lista todos los códigos vigentes en una fecha
+  - congela los parámetros con su fuente y vigencia
+- **US12 - topes imponibles y tramos del impuesto único**
+  - expone los topes legales
+  - resuelve los límites de los tramos sin huecos
+  - usa los tramos y factores oficiales
+  - devuelve null para una base tributable inválida
 
 ### `tests/unit/rrhh-calculo-referencia.test.js`
 
 Historia: US4 · 4 caso(s).
 
-- **US15 - plan 002 reference case and line rounding**
-  - matches the reference liquidation to the peso
-  - reconciles employer contributions line by line
-  - uses half-up rounding for every line
-  - calculates 200 workers in under one second
+- **US4 - caso de referencia y redondeo por línea**
+  - coincide al peso con la liquidación de referencia
+  - cuadra los aportes del empleador línea por línea
+  - redondea cada línea al entero más cercano (mitad hacia arriba)
+  - calcula 200 trabajadores en menos de un segundo (motor)
 
 ### `tests/unit/rrhh-calculo.test.js`
 
 Historia: US4 · 9 caso(s).
 
-- **US15 - pure payroll engine**
-  - rounds every line to the peso
-  - calculates proportional salary over a 30-day month
-  - calculates the overtime hour value with a 50% surcharge
-  - applies the legal gratification cap of 4.75 IMM / 12
-  - calculates the single tax by UTM bracket
-  - calculates salary, overtime, gratification, non-taxable items and contributions
-  - uses only approved novedades and excludes medical/absence days
-  - caps voluntary discounts at 15% of haberes
-  - prints totals from the already-rounded lines
+- **US4 - motor de planilla puro**
+  - redondea cada línea al peso
+  - calcula el sueldo proporcional sobre un mes de 30 días
+  - calcula el valor de la hora extra con recargo del 50 %
+  - aplica el tope legal de gratificación de 4,75 IMM / 12
+  - calcula el impuesto único según el tramo en UTM
+  - calcula sueldo, horas extra, gratificación, haberes no imponibles y cotizaciones
+  - usa solo novedades aprobadas y descuenta los días de licencia y ausencia
+  - limita los descuentos voluntarios al 15 % de los haberes
+  - obtiene los totales desde las líneas ya redondeadas
 
 ### `tests/unit/rrhh-cargas-familiares.test.js`
 
@@ -513,19 +516,19 @@ Historia: US8 · 13 caso(s).
 Historia: US2 · 11 caso(s).
 
 - **US2 - validación de contratos**
-  - rejects missing worker, salary, journey, type and dates
-  - requires a term date for fixed-term contracts and validates its order
-  - rejects an unknown worker
+  - rechaza la falta de trabajador, sueldo, jornada, tipo y fechas
+  - exige fecha de término en contratos a plazo fijo y valida su orden
+  - rechaza un trabajador desconocido
 - **US2 - historial y vigencia de contratos**
-  - stores both entityId and entity_id and marks the contract as vigente
-  - selects the contract active on a date
-  - registers a salary change closing the previous contract the day before
-  - returns one engine-shaped contract per worker for a date
-  - supports editing and terminating a contract
+  - guarda entityId y entity_id y marca el contrato como vigente
+  - elige el contrato vigente en una fecha
+  - registra un cambio de sueldo cerrando el contrato anterior el día previo
+  - devuelve un contrato por trabajador, en el formato del motor, para una fecha
+  - permite editar y terminar un contrato
 - **US2 - alertas de vencimiento**
-  - computes whole days to expiry using date-only values
-  - alerts contracts that expire within 30 days and flags expired ones
-  - does not alert terminated contracts
+  - calcula los días enteros hasta el vencimiento usando solo fechas
+  - alerta los contratos que vencen en 30 días o menos y marca los vencidos
+  - no alerta los contratos terminados
 
 ### `tests/unit/rrhh-grafico-reporte.test.js`
 
@@ -538,65 +541,65 @@ Historia: US10 · 1 caso(s).
 
 Historia: US4 · 8 caso(s).
 
-- **US15 - liquidation lifecycle**
-  - declares every lifecycle state and its allowed transitions
-  - accepts valid transitions and rejects invalid ones
-  - checks permissions by target state and role
-  - validates a complete transition with actor and motive
-  - requires a motive to annul
-  - freezes every transition when the period is closed
-  - throws a coded error from the assertion helper
-  - only allows edits in draft/calculated states of an open period
+- **US4 - ciclo de vida de la liquidación**
+  - declara cada estado del ciclo de vida y sus transiciones permitidas
+  - acepta las transiciones válidas y rechaza las inválidas
+  - verifica los permisos según el estado de destino y el rol
+  - valida una transición completa con actor y motivo
+  - exige motivo para anular
+  - bloquea toda transición cuando el período está cerrado
+  - lanza un error con código desde la función de verificación
+  - solo permite editar en borrador o calculada dentro de un período abierto
 
 ### `tests/unit/rrhh-liquidacion.test.js`
 
 Historia: US4 · 11 caso(s).
 
-- **RRHH liquidation read model**
-  - formats Chilean pesos, dates and percentages consistently
-  - builds and validates a demo liquidation with consistent totals
-  - derives the explanation for an automatic line
-  - shows the registered reason for a manual line instead of a formula
-  - warns without omitting a line that lacks a legal parameter
-  - flags a legal parameter that was not in force for the period
-  - flags a legacy line without a frozen snapshot
-  - rejects malformed liquidations and manual lines without a reason
-- **RRHH liquidation calculation and snapshot**
-  - freezes the legal parameter values at calculation time and persists them
-  - returns a saved liquidation by id and a demo when the store is empty
-  - classifies parameter validity against the period end
+- **Modelo de lectura de la liquidación**
+  - formatea pesos chilenos, fechas y porcentajes de forma consistente
+  - construye y valida una liquidación de ejemplo con totales consistentes
+  - obtiene la explicación de una línea automática
+  - muestra el motivo registrado de una línea manual en vez de una fórmula
+  - advierte, sin omitirla, cuando una línea no tiene parámetro legal
+  - marca un parámetro legal que no regía en el período
+  - marca una línea antigua sin copia congelada
+  - rechaza liquidaciones mal formadas y líneas manuales sin motivo
+- **Cálculo de la liquidación y copia congelada**
+  - congela los valores de los parámetros legales al calcular y los guarda
+  - devuelve una liquidación guardada por id y una de ejemplo si no hay datos
+  - clasifica la vigencia del parámetro respecto del fin del período
 
 ### `tests/unit/rrhh-novedades-aprobacion.test.js`
 
 Historia: US3 · 9 caso(s).
 
-- **HU14 - novedad approval state machine**
-  - defines the pending/approved/rejected/annulled transitions
-  - grants registration/editing to Analista and approval to Jefatura/Admin
-  - rejects approval by a role without permission
-  - requires a reason to reject
-  - applies approval, rejection and annulment recording the actor
-  - does not allow a user to approve or reject a novedad they registered
-  - keeps the administrator out of novedades covered by a direct jefatura
-  - blocks every action when the period is closed
-  - rejects invalid transitions and actions
+- **US3 - máquina de estados de aprobación de novedades**
+  - define las transiciones pendiente, aprobada, rechazada y anulada
+  - da registro y edición al Analista y aprobación a Jefatura y Administrador
+  - rechaza la aprobación de un rol sin permiso
+  - exige motivo para rechazar
+  - aplica aprobación, rechazo y anulación registrando al actor
+  - no permite aprobar ni rechazar una novedad registrada por uno mismo
+  - deja fuera al administrador de las novedades que tienen jefatura directa
+  - bloquea toda acción cuando el período está cerrado
+  - rechaza transiciones y acciones inválidas
 
 ### `tests/unit/rrhh-novedades.test.js`
 
 Historia: US3 · 11 caso(s).
 
-- **HU14 - novedad model validation**
-  - accepts one valid record per supported type
-  - requires the worker reference, a valid period and a known type
-  - requires a positive quantity and integer days
-  - requires coherent dates inside the period
-  - limits overtime to two hours per day
-  - validates that the worker exists as a base Entity
-  - blocks medical leave with diagnosis fields or clinical text
-  - keeps only type and days for a medical leave when sanitizing
-  - detects prohibited clinical fields and text
-  - summarizes approved quantities by type
-  - normalizes the record through crearNovedad
+- **US3 - validación del modelo de novedad**
+  - acepta un registro válido por cada tipo admitido
+  - exige el trabajador, un período válido y un tipo conocido
+  - exige una cantidad positiva y días enteros
+  - exige fechas coherentes dentro del período
+  - limita las horas extra a dos por día
+  - valida que el trabajador exista en el almacenamiento común
+  - bloquea licencias médicas con campos de diagnóstico o texto clínico
+  - conserva solo tipo y días de una licencia médica al limpiarla
+  - detecta campos y textos clínicos prohibidos
+  - resume las cantidades aprobadas por tipo
+  - normaliza el registro mediante crearNovedad
 
 ### `tests/unit/rrhh-pagination.test.js`
 
@@ -622,19 +625,19 @@ Historia: US6 · 2 caso(s).
 
 Historia: US4 · 11 caso(s).
 
-- **US14 - period model**
-  - builds and parses YYYY-MM identifiers
-  - derives the label and the full month range
-  - creates a normalized open period
-  - validates required fields and closed-period ownership
-  - only allows valid lifecycle transitions
-  - reports open/closed state and date containment
-- **US14 - period service, roles and read-only closure**
-  - opens periods and treats missing periods as editable
-  - only allows Jefatura or Administrador to manage periods
-  - marks a period as calculated without closing it
-  - closes a period, records the actor and freezes legal values
-  - keeps a closed period strictly read-only
+- **US4 - modelo del período**
+  - construye e interpreta identificadores AAAA-MM
+  - obtiene la etiqueta y el rango completo del mes
+  - crea un período abierto normalizado
+  - valida los campos obligatorios y quién cerró el período
+  - solo permite transiciones válidas del ciclo de vida
+  - informa si está abierto o cerrado y si contiene una fecha
+- **US4 - servicio de períodos, roles y cierre de solo lectura**
+  - abre períodos y trata los inexistentes como editables
+  - solo permite a Jefatura o Administrador gestionar períodos
+  - marca un período como calculado sin cerrarlo
+  - cierra un período, registra al actor y congela los valores legales
+  - mantiene un período cerrado estrictamente en solo lectura
 
 ### `tests/unit/rrhh-reportes.test.js`
 
@@ -654,17 +657,17 @@ Historia: US10 · 7 caso(s).
 
 Historia: US1 · 6 caso(s).
 
-- **US15 - Chilean RUT validation**
-  - normalizes dots, hyphens and whitespace
-  - computes the module-11 check digit
-  - splits and formats a RUT
-  - accepts valid RUTs with and without formatting
-  - rejects invalid check digits, formats and empty values
-  - throws a coded error from the assertion helper
+- **US1 - validación del RUT chileno**
+  - normaliza puntos, guiones y espacios
+  - calcula el dígito verificador módulo 11
+  - separa y formatea un RUT
+  - acepta RUT válidos con y sin formato
+  - rechaza dígitos verificadores inválidos, formatos erróneos y valores vacíos
+  - lanza un error con código desde la función de verificación
 
 ### `tests/unit/rrhh-seed.test.js`
 
-Historia: Transversal (infraestructura, configuración, interfaz común) · 8 caso(s).
+Historia: Transversal (infraestructura, configuración, interfaz común) · 11 caso(s).
 
 - **Datos de prueba RRHH**
   - carga 12 trabajadores con códigos y RUT únicos
@@ -675,49 +678,53 @@ Historia: Transversal (infraestructura, configuración, interfaz común) · 8 ca
   - no repite el cargo como departamento en la liquidación generada
   - incluye liquidaciones pagadas en un período cerrado
   - parchea instalaciones previas que no tenían el período cerrado
+- **Versión de los datos de prueba**
+  - guarda la versión al cargar y no avisa si está al día
+  - detecta datos de una versión anterior o sin versión
+  - no avisa cuando nunca se cargaron datos de prueba
 
 ### `tests/unit/rrhh-seguridad.test.js`
 
 Historia: US6 · 15 caso(s).
 
-- **US14/US6 - role matrix and permission guards**
-  - allows the analyst to register and edit but never approve or close
-  - reserves approval, rejection and period closure for Jefatura
-  - gives the administrator every sensitive permission
-  - supports legacy role names used by the liquidation view
-  - denies unknown or missing roles by default
-  - scopes liquidations to the worker role and its own record
-  - hides sensitive line concepts according to the role
-- **US14 - simulated session persistence**
-  - stores the role and exposes a viewer context
-  - falls back to the default session when storage is corrupted
-  - preserves an unknown stored role so access is denied instead of granted
-- **US6 - sensitive data guards and audit trail**
-  - throws and audits a denied sensitive read
-  - allows authorised access without an audit denial
-  - registers consultations with user, role, action and timestamp
-  - rejects editing and deleting audit entries
-  - filters unauthorised lines and masks confidential amounts and bank data
+- **US3/US6 - matriz de roles y controles de permisos**
+  - permite al analista registrar y editar, pero nunca aprobar ni cerrar
+  - reserva la aprobación, el rechazo y el cierre de período a la Jefatura
+  - da al administrador todos los permisos sensibles
+  - admite los nombres de rol antiguos que usa la vista de liquidación
+  - niega por defecto los roles desconocidos o ausentes
+  - limita las liquidaciones del rol Trabajador a su propio registro
+  - oculta los conceptos sensibles según el rol
+- **US6 - persistencia de la sesión simulada**
+  - guarda el rol y expone el contexto del usuario
+  - vuelve a la sesión por defecto si el almacenamiento está dañado
+  - conserva un rol guardado desconocido para negar el acceso en vez de concederlo
+- **US6 - protección de datos sensibles y rastro de auditoría**
+  - lanza un error y audita una lectura sensible denegada
+  - permite el acceso autorizado sin registrar una denegación
+  - registra las consultas con usuario, rol, acción y marca de tiempo
+  - rechaza editar y eliminar registros de auditoría
+  - filtra las líneas no autorizadas y enmascara montos confidenciales y datos bancarios
 
 ### `tests/unit/rrhh-trabajadores.test.js`
 
 Historia: US1 · 13 caso(s).
 
 - **US1 - catálogos base**
-  - rejects unknown catalog types and missing code or name
-  - keeps codes unique per type but allows the same code across types
-  - creates, lists and logically deactivates catalogs
-  - denies catalog management to roles without the permission
+  - rechaza tipos de catálogo desconocidos y la falta de código o nombre
+  - mantiene códigos únicos por tipo, pero permite repetirlos entre tipos
+  - crea, lista y desactiva catálogos sin eliminarlos
+  - niega la gestión de catálogos a los roles sin permiso
 - **US1 - fichas de trabajadores**
-  - validates required fields, RUT, email and catalog references
-  - stores the RUT as the entity taxId and joins catalog labels
-  - filters names by prefix from the first character without crossing fields
-  - filters RUT and code by prefix from the first character
-  - filters cargo by catalog id with an empty option meaning no filter
-  - keeps the jefatura scope for every search criterion
-  - updates base data and the RRHH profile
-  - marks a worker as desvinculado without deleting history
-  - denies worker management to roles without the permission
+  - valida campos obligatorios, RUT, correo y referencias a catálogos
+  - guarda el RUT como taxId y agrega los nombres de los catálogos
+  - filtra nombres por prefijo desde el primer carácter sin mezclar campos
+  - filtra RUT y código por prefijo desde el primer carácter
+  - filtra por cargo según el catálogo, y la opción vacía no filtra
+  - mantiene el alcance de la jefatura en cada criterio de búsqueda
+  - actualiza los datos básicos y el perfil de RR.HH.
+  - marca a un trabajador como desvinculado sin borrar su historial
+  - niega la gestión de trabajadores a los roles sin permiso
 
 ### `tests/unit/rrhh-vacaciones.test.js`
 
@@ -747,50 +754,50 @@ Historia: US7 · 16 caso(s).
 
 Historia: Transversal (infraestructura, configuración, interfaz común) · 34 caso(s).
 
-- **entity storage**
-  - validates entity name and code
-  - adds and loads entities
-  - generates a unique entity_id for each entity
-  - updates an entity
-  - deletes an entity
-  - persists ERP identity and contact fields
-  - rejects a malformed email address
-  - validates the credit limit as a non-negative number
-  - accepts a valid target date
-  - rejects an invalid target date
-  - allows an empty target date
-  - persists target date on create and update
-  - searches by target date
-  - searches by tax id and email
-  - validates required custom fields declared in configuration
-  - rejects non-numeric values for number custom fields
-  - persists custom field values alongside base fields without schema changes
-  - includes custom field values in search results
-  - ignores undeclared custom keys when persisting
-- **document storage**
-  - validates a document against base rules
-  - requires a positive integer folio
-  - validates subtotal, discount, tax and their relationship
-  - adds and loads documents linked by entity_id
-  - updates a document
-  - deletes a document
-  - deletes documents for an entity
-  - cascades document deletion when an entity is deleted
-  - persists declared document custom fields
-- **document status lifecycle**
-  - keeps status free-form when no lifecycle is configured
-  - rejects unknown statuses on creation when a lifecycle is configured
-  - allows any configured status on creation
-  - enforces permitted transitions on update regardless of how a change is submitted
-  - allows keeping the same status on update
-- **clearAll**
-  - empties both stores
+- **Almacenamiento común**
+  - valida el nombre y el código del registro
+  - agrega y carga registros
+  - genera un entity_id único para cada registro
+  - actualiza un registro
+  - elimina un registro
+  - guarda los campos de identidad y contacto
+  - rechaza un correo mal formado
+  - valida que el límite de crédito sea un número no negativo
+  - acepta una fecha objetivo válida
+  - rechaza una fecha objetivo inválida
+  - permite una fecha objetivo vacía
+  - guarda la fecha objetivo al crear y actualizar
+  - busca por fecha objetivo
+  - busca por RUT y correo
+  - valida los campos personalizados obligatorios declarados en la configuración
+  - rechaza valores no numéricos en campos personalizados numéricos
+  - guarda los campos personalizados junto a los básicos sin cambiar el esquema
+  - incluye los campos personalizados en los resultados de búsqueda
+  - ignora las claves personalizadas no declaradas al guardar
+- **Almacenamiento de documentos**
+  - valida un documento con las reglas básicas
+  - exige un folio entero positivo
+  - valida subtotal, descuento, impuesto y su relación
+  - agrega y carga documentos vinculados por entity_id
+  - actualiza un documento
+  - elimina un documento
+  - elimina los documentos de un registro
+  - elimina en cascada los documentos al eliminar un registro
+  - guarda los campos personalizados declarados del documento
+- **Ciclo de vida del estado del documento**
+  - mantiene el estado como texto libre si no hay ciclo de vida configurado
+  - rechaza estados desconocidos al crear cuando hay ciclo de vida configurado
+  - permite cualquier estado configurado al crear
+  - aplica las transiciones permitidas al actualizar, sin importar cómo se envíe el cambio
+  - permite mantener el mismo estado al actualizar
+- **clearAll: vaciado completo**
+  - vacía ambos almacenes
 
 ### `tests/unit/utils-format.test.js`
 
 Historia: Transversal (infraestructura, configuración, interfaz común) · 3 caso(s).
 
-- **shared formatting helpers**
-  - formats amounts as Chilean pesos
-  - formats ISO dates for the Chilean UI
-  - formats percentages and factors with a decimal comma
+- **Utilidades de formato compartidas**
+  - formatea montos como pesos chilenos
+  - formatea fechas ISO para la interfaz chilena
+  - formatea porcentajes y factores con coma decimal

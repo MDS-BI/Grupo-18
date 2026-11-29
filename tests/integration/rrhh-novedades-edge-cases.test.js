@@ -61,14 +61,14 @@ afterEach(() => {
   dom.window.close();
 });
 
-describe('US14 - novedades edge cases', () => {
-  it('blocks registration in a closed period', () => {
+describe('US3 - casos límite de novedades', () => {
+  it('bloquea el registro en un período cerrado', () => {
     cerrarPeriodo('2026-09', jefatura);
     expect(() => crearNovedad(input(), analista)).toThrow(PeriodoCerradoError);
     expect(listNovedades()).toHaveLength(0);
   });
 
-  it('blocks approval, rejection and annulment in a closed period', () => {
+  it('bloquea aprobar, rechazar y anular en un período cerrado', () => {
     const novedad = crearNovedad(input(), analista);
     cerrarPeriodo('2026-09', jefatura);
 
@@ -78,14 +78,14 @@ describe('US14 - novedades edge cases', () => {
     expect(listNovedades()[0].estado).toBe('pendiente');
   });
 
-  it('rejects approval when the actor role is not Jefatura', () => {
+  it('rechaza la aprobación cuando el rol del actor no es Jefatura', () => {
     const novedad = crearNovedad(input(), analista);
     expect(() => aprobarNovedad(novedad.id, analista)).toThrow(/Jefatura/i);
     expect(() => aprobarNovedad(novedad.id, { role: 'trabajador' })).toThrow(/Jefatura/i);
     expect(listNovedades()[0].estado).toBe('pendiente');
   });
 
-  it('requires a rejection motive and keeps rejected records immutable', () => {
+  it('exige motivo de rechazo y mantiene inmutables los registros rechazados', () => {
     const novedad = crearNovedad(input(), analista);
     expect(() => rechazarNovedad(novedad.id, jefatura, '')).toThrow(/motivo/i);
 
@@ -96,7 +96,7 @@ describe('US14 - novedades edge cases', () => {
     expect(listNovedades()[0].motivoRechazo).toBe('Documentacion incompleta');
   });
 
-  it('detects duplicate novedades for the same worker, period and range', () => {
+  it('detecta novedades duplicadas del mismo trabajador, período y rango', () => {
     crearNovedad(input(), analista);
     expect(() => crearNovedad(input(), analista)).toThrow(/id.ntica/i);
 
@@ -112,7 +112,7 @@ describe('US14 - novedades edge cases', () => {
     expect(replacement.estado).toBe('pendiente');
   });
 
-  it('rejects dates outside the period and incoherent ranges', () => {
+  it('rechaza fechas fuera del período y rangos incoherentes', () => {
     const outside = validarNovedad(
       { ...input(), fechaInicio: '2026-08-28', fechaFin: '2026-09-02' },
       { entities: loadEntities() }
@@ -128,14 +128,14 @@ describe('US14 - novedades edge cases', () => {
     expect(inverted.errors.join(' ')).toMatch(/anterior/i);
   });
 
-  it('rejects references to a worker entity that does not exist', () => {
+  it('rechaza referencias a un trabajador que no existe', () => {
     expect(() =>
       crearNovedad(input({ trabajadorEntityId: 'entidad-inexistente' }), analista)
     ).toThrow(/no existe/i);
     expect(listNovedades()).toHaveLength(0);
   });
 
-  it('accepts an absence without clinical justification', () => {
+  it('acepta una ausencia sin justificación clínica', () => {
     const absence = crearNovedad(
       input({
         tipo: 'ausencia',
@@ -151,7 +151,7 @@ describe('US14 - novedades edge cases', () => {
     expect(JSON.stringify(absence)).not.toMatch(/diagnost|cie|tratamiento/i);
   });
 
-  it('keeps the stored record unchanged when a correction fails validation', () => {
+  it('mantiene intacto el registro guardado cuando una corrección no pasa la validación', () => {
     const novedad = crearNovedad(input(), analista);
     expect(() =>
       actualizarNovedad(novedad.id, { cantidad: 0, fechaInicio: '2026-10-01' }, analista)
@@ -163,7 +163,7 @@ describe('US14 - novedades edge cases', () => {
     expect(stored.fechaInicio).toBe('2026-09-01');
   });
 
-  it('keeps annulled novedades instead of deleting them', () => {
+  it('conserva las novedades anuladas en vez de eliminarlas', () => {
     const novedad = crearNovedad(input(), analista);
     anularNovedad(novedad.id, analista, 'Registro duplicado');
 

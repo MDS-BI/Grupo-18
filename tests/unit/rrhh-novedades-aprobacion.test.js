@@ -25,8 +25,8 @@ const pendiente = {
 const rechazada = { ...pendiente, estado: 'rechazada' };
 const aprobada = { ...pendiente, estado: 'aprobada' };
 
-describe('HU14 - novedad approval state machine', () => {
-  it('defines the pending/approved/rejected/annulled transitions', () => {
+describe('US3 - máquina de estados de aprobación de novedades', () => {
+  it('define las transiciones pendiente, aprobada, rechazada y anulada', () => {
     expect(transicionNovedadValida('pendiente', 'aprobar')).toBe(true);
     expect(transicionNovedadValida('pendiente', 'rechazar')).toBe(true);
     expect(transicionNovedadValida('pendiente', 'anular')).toBe(true);
@@ -38,7 +38,7 @@ describe('HU14 - novedad approval state machine', () => {
     expect(siguienteEstado('rechazada', 'reenviar')).toBeNull();
   });
 
-  it('grants registration/editing to Analista and approval to Jefatura/Admin', () => {
+  it('da registro y edición al Analista y aprobación a Jefatura y Administrador', () => {
     expect(puedeRegistrarNovedades(analista)).toBe(true);
     expect(puedeEditarNovedades(analista)).toBe(true);
     expect(puedeAprobarNovedades(analista)).toBe(false);
@@ -49,13 +49,13 @@ describe('HU14 - novedad approval state machine', () => {
     expect(puedeAprobarNovedades(trabajador)).toBe(false);
   });
 
-  it('rejects approval by a role without permission', () => {
+  it('rechaza la aprobación de un rol sin permiso', () => {
     const result = validarAccionNovedad(pendiente, 'aprobar', { viewer: analista });
     expect(result.valid).toBe(false);
     expect(result.errors.join(' ')).toContain('Jefatura');
   });
 
-  it('requires a reason to reject', () => {
+  it('exige motivo para rechazar', () => {
     const missing = validarAccionNovedad(pendiente, 'rechazar', { viewer: jefatura });
     expect(missing.valid).toBe(false);
     expect(missing.errors.join(' ')).toContain('motivo');
@@ -67,7 +67,7 @@ describe('HU14 - novedad approval state machine', () => {
     expect(ok.valid).toBe(true);
   });
 
-  it('applies approval, rejection and annulment recording the actor', () => {
+  it('aplica aprobación, rechazo y anulación registrando al actor', () => {
     const approved = aplicarAccionNovedad(pendiente, 'aprobar', { viewer: jefatura });
     expect(approved.estado).toBe('aprobada');
     expect(approved.aprobadoPor).toBe('Jefa');
@@ -89,14 +89,14 @@ describe('HU14 - novedad approval state machine', () => {
     expect(annulled.motivoAnulacion).toBe('Registro duplicado');
   });
 
-  it('does not allow a user to approve or reject a novedad they registered', () => {
+  it('no permite aprobar ni rechazar una novedad registrada por uno mismo', () => {
     const own = { ...pendiente, registradoPor: 'Jefa' };
     const result = validarAccionNovedad(own, 'aprobar', { viewer: jefatura });
     expect(result.valid).toBe(false);
     expect(result.errors.join(' ')).toMatch(/tú registraste/i);
   });
 
-  it('keeps the administrator out of novedades covered by a direct jefatura', () => {
+  it('deja fuera al administrador de las novedades que tienen jefatura directa', () => {
     const fromJefatura = {
       ...pendiente,
       registradoPor: 'Otra Jefa',
@@ -117,7 +117,7 @@ describe('HU14 - novedad approval state machine', () => {
     expect(ownTeamAdmin.valid).toBe(true);
   });
 
-  it('blocks every action when the period is closed', () => {
+  it('bloquea toda acción cuando el período está cerrado', () => {
     const closed = { periodo: { id: '2026-09', estado: 'cerrado' } };
     const approve = validarAccionNovedad(pendiente, 'aprobar', { viewer: jefatura, ...closed });
     const annul = validarAccionNovedad(pendiente, 'anular', { viewer: analista, ...closed });
@@ -127,7 +127,7 @@ describe('HU14 - novedad approval state machine', () => {
     expect(annul.errors.join(' ')).toContain('cerrado');
   });
 
-  it('rejects invalid transitions and actions', () => {
+  it('rechaza transiciones y acciones inválidas', () => {
     expect(validarAccionNovedad(rechazada, 'reenviar', { viewer: analista }).valid).toBe(false);
     expect(validarAccionNovedad(aprobada, 'aprobar', { viewer: jefatura }).valid).toBe(false);
     expect(() => aplicarAccionNovedad(pendiente, 'desconocida', { viewer: jefatura })).toThrow();

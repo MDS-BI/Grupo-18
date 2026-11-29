@@ -35,29 +35,29 @@ function novedad(id, tipo, cantidad, estado = 'aprobada') {
   };
 }
 
-describe('US15 - pure payroll engine', () => {
-  it('rounds every line to the peso', () => {
+describe('US4 - motor de planilla puro', () => {
+  it('redondea cada línea al peso', () => {
     expect(redondearPeso(10.4)).toBe(10);
     expect(redondearPeso(10.5)).toBe(11);
     expect(redondearPeso(-0.4)).toBe(0);
     expect(redondearPeso('no-numero')).toBe(0);
   });
 
-  it('calculates proportional salary over a 30-day month', () => {
+  it('calcula el sueldo proporcional sobre un mes de 30 días', () => {
     expect(calcularSueldoProporcional(1200000, 30)).toBe(1200000);
     expect(calcularSueldoProporcional(1200000, 15)).toBe(600000);
     expect(calcularSueldoProporcional(1200000, 0)).toBe(0);
     expect(calcularSueldoProporcional(1200000, 45)).toBe(1200000);
   });
 
-  it('calculates the overtime hour value with a 50% surcharge', () => {
+  it('calcula el valor de la hora extra con recargo del 50 %', () => {
     expect(calcularValorHoraExtra({ sueldoBase: 1200000, jornadaHorasSemanales: 42 })).toBe(10000);
     expect(
       calcularValorHoraExtra({ sueldoBase: 600000, jornadaHorasSemanales: 42, recargo: 1.5 })
     ).toBe(5000);
   });
 
-  it('applies the legal gratification cap of 4.75 IMM / 12', () => {
+  it('aplica el tope legal de gratificación de 4,75 IMM / 12', () => {
     const capped = calcularGratificacion({ base: 1200000, ingresoMinimo: 553553 });
     expect(capped.monto).toBe(219115);
     expect(capped.tope).toBe(219115);
@@ -67,7 +67,7 @@ describe('US15 - pure payroll engine', () => {
     expect(proportional.monto).toBe(100000);
   });
 
-  it('calculates the single tax by UTM bracket', () => {
+  it('calcula el impuesto único según el tramo en UTM', () => {
     const tax = calcularImpuestoUnico({ baseTributable: 1191893, utm: 71649 });
     expect(tax.monto).toBe(8985);
     expect(tax.tramo.id).toBe('tramo-2');
@@ -75,7 +75,7 @@ describe('US15 - pure payroll engine', () => {
     expect(calcularImpuestoUnico({ baseTributable: 100000, utm: 0 }).monto).toBe(0);
   });
 
-  it('calculates salary, overtime, gratification, non-taxable items and contributions', () => {
+  it('calcula sueldo, horas extra, gratificación, haberes no imponibles y cotizaciones', () => {
     const result = calcularLiquidacionTrabajador({
       trabajador,
       contrato,
@@ -102,7 +102,7 @@ describe('US15 - pure payroll engine', () => {
     expect(result.costoEmpleador).toBe(1659456);
   });
 
-  it('uses only approved novedades and excludes medical/absence days', () => {
+  it('usa solo novedades aprobadas y descuenta los días de licencia y ausencia', () => {
     const result = calcularLiquidacionTrabajador({
       trabajador,
       contrato,
@@ -124,7 +124,7 @@ describe('US15 - pure payroll engine', () => {
     expect(result.bases.sueldoProporcional).toBe(1080000);
   });
 
-  it('caps voluntary discounts at 15% of haberes', () => {
+  it('limita los descuentos voluntarios al 15 % de los haberes', () => {
     const result = calcularLiquidacionTrabajador({
       trabajador,
       contrato,
@@ -139,7 +139,7 @@ describe('US15 - pure payroll engine', () => {
     expect(result.advertencias.join(' ')).toMatch(/15%/);
   });
 
-  it('prints totals from the already-rounded lines', () => {
+  it('obtiene los totales desde las líneas ya redondeadas', () => {
     const result = calcularLiquidacionTrabajador({
       trabajador,
       contrato,

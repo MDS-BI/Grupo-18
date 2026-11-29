@@ -29,22 +29,22 @@ beforeEach(() => {
   setActiveConfig(null);
 });
 
-describe('entity storage', () => {
-  it('validates entity name and code', () => {
+describe('Almacenamiento común', () => {
+  it('valida el nombre y el código del registro', () => {
     expect(validateEntity({ name: '', code: '' }).valid).toBe(false);
     expect(validateEntity({ name: 'Acme', code: '' }).valid).toBe(false);
     expect(validateEntity({ name: 'A', code: 'B' }).valid).toBe(true);
     expect(validateEntity({ name: '', code: '' }).errors.name).toContain('obligatorio');
   });
 
-  it('adds and loads entities', () => {
+  it('agrega y carga registros', () => {
     const e = addEntity({ name: 'Acme', code: 'AC-001' });
     const all = loadEntities();
     expect(all.length).toBe(1);
     expect(all[0].id).toBe(e.id);
   });
 
-  it('generates a unique entity_id for each entity', () => {
+  it('genera un entity_id único para cada registro', () => {
     const e1 = addEntity({ name: 'Acme', code: 'AC-001' });
     const e2 = addEntity({ name: 'Globex', code: 'GL-002' });
     expect(e1.entity_id).toBeDefined();
@@ -52,13 +52,13 @@ describe('entity storage', () => {
     expect(loadEntities()[0].entity_id).toBe(e1.entity_id);
   });
 
-  it('updates an entity', () => {
+  it('actualiza un registro', () => {
     const e = addEntity({ name: 'X', code: 'X-1' });
     const updated = updateEntity(e.id, { name: 'X2' });
     expect(updated.name).toBe('X2');
   });
 
-  it('deletes an entity', () => {
+  it('elimina un registro', () => {
     const e1 = addEntity({ name: 'A', code: 'A-1' });
     const e2 = addEntity({ name: 'C', code: 'C-1' });
     deleteEntity(e1.id);
@@ -67,7 +67,7 @@ describe('entity storage', () => {
     expect(all[0].id).toBe(e2.id);
   });
 
-  it('persists ERP identity and contact fields', () => {
+  it('guarda los campos de identidad y contacto', () => {
     const e = addEntity({
       name: 'Acme',
       code: 'AC-001',
@@ -85,7 +85,7 @@ describe('entity storage', () => {
     expect(updated.phone).toBe('555-9999');
   });
 
-  it('rejects a malformed email address', () => {
+  it('rechaza un correo mal formado', () => {
     const res = validateEntity({ name: 'A', code: 'B', email: 'not-an-email' });
     expect(res.valid).toBe(false);
     expect(res.errors.email).toContain('correo electrónico');
@@ -93,7 +93,7 @@ describe('entity storage', () => {
     expect(validateEntity({ name: 'A', code: 'B', email: '' }).valid).toBe(true);
   });
 
-  it('validates the credit limit as a non-negative number', () => {
+  it('valida que el límite de crédito sea un número no negativo', () => {
     expect(validateEntity({ name: 'A', code: 'B', creditLimit: -1 }).valid).toBe(false);
     expect(validateEntity({ name: 'A', code: 'B', creditLimit: -1 }).errors.creditLimit).toContain(
       'no negativo'
@@ -103,30 +103,30 @@ describe('entity storage', () => {
     expect(loadEntities()[0].creditLimit).toBe(5000);
   });
 
-  it('accepts a valid target date', () => {
+  it('acepta una fecha objetivo válida', () => {
     const res = validateEntity({ name: 'A', code: 'B', targetDate: '2026-08-06' });
     expect(res.valid).toBe(true);
   });
 
-  it('rejects an invalid target date', () => {
+  it('rechaza una fecha objetivo inválida', () => {
     const res = validateEntity({ name: 'A', code: 'B', targetDate: '2026-13-45' });
     expect(res.valid).toBe(false);
     expect(res.errors.targetDate).toBeDefined();
   });
 
-  it('allows an empty target date', () => {
+  it('permite una fecha objetivo vacía', () => {
     const res = validateEntity({ name: 'A', code: 'B', targetDate: '' });
     expect(res.valid).toBe(true);
   });
 
-  it('persists target date on create and update', () => {
+  it('guarda la fecha objetivo al crear y actualizar', () => {
     const e = addEntity({ name: 'Acme', code: 'AC-001', targetDate: '2026-09-01' });
     expect(loadEntities()[0].targetDate).toBe('2026-09-01');
     const updated = updateEntity(e.id, { targetDate: '2026-10-01' });
     expect(updated.targetDate).toBe('2026-10-01');
   });
 
-  it('searches by target date', () => {
+  it('busca por fecha objetivo', () => {
     addEntity({ name: 'Acme', code: 'AC-001', targetDate: '2026-09-01' });
     addEntity({ name: 'Globex', code: 'GL-002', targetDate: '2026-11-20' });
     const results = searchEntities('2026-09-01');
@@ -134,7 +134,7 @@ describe('entity storage', () => {
     expect(results[0].name).toBe('Acme');
   });
 
-  it('searches by tax id and email', () => {
+  it('busca por RUT y correo', () => {
     addEntity({ name: 'Acme', code: 'AC-001', taxId: 'RFC800101AB1', email: 'ventas@acme.mx' });
     addEntity({ name: 'Globex', code: 'GL-002', taxId: 'RFC991231CD2', email: 'hola@globex.mx' });
     expect(searchEntities('RFC800101AB1').length).toBe(1);
@@ -142,7 +142,7 @@ describe('entity storage', () => {
     expect(searchEntities('globex.mx').length).toBe(1);
   });
 
-  it('validates required custom fields declared in configuration', () => {
+  it('valida los campos personalizados obligatorios declarados en la configuración', () => {
     setActiveConfig({
       customFields: [
         { target: 'entity', key: 'riesgo', label: 'Riesgo', type: 'number', required: true }
@@ -154,7 +154,7 @@ describe('entity storage', () => {
     expect(validateEntity({ name: 'A', code: 'B', riesgo: 500 }).valid).toBe(true);
   });
 
-  it('rejects non-numeric values for number custom fields', () => {
+  it('rechaza valores no numéricos en campos personalizados numéricos', () => {
     setActiveConfig({
       customFields: [{ target: 'entity', key: 'riesgo', label: 'Riesgo', type: 'number' }]
     });
@@ -163,7 +163,7 @@ describe('entity storage', () => {
     expect(res.errors.riesgo).toContain('número');
   });
 
-  it('persists custom field values alongside base fields without schema changes', () => {
+  it('guarda los campos personalizados junto a los básicos sin cambiar el esquema', () => {
     setActiveConfig({
       customFields: [{ target: 'entity', key: 'region', label: 'Region', type: 'text' }]
     });
@@ -174,7 +174,7 @@ describe('entity storage', () => {
     expect(updated.name).toBe('Acme');
   });
 
-  it('includes custom field values in search results', () => {
+  it('incluye los campos personalizados en los resultados de búsqueda', () => {
     setActiveConfig({
       customFields: [{ target: 'entity', key: 'region', label: 'Region', type: 'text' }]
     });
@@ -185,19 +185,19 @@ describe('entity storage', () => {
     expect(results[0].name).toBe('Acme');
   });
 
-  it('ignores undeclared custom keys when persisting', () => {
+  it('ignora las claves personalizadas no declaradas al guardar', () => {
     const e = addEntity({ name: 'Acme', code: 'AC-001', rogueField: 'x' });
     expect(e.rogueField).toBeUndefined();
   });
 });
 
-describe('document storage', () => {
+describe('Almacenamiento de documentos', () => {
   let entity;
   beforeEach(() => {
     entity = addEntity({ name: 'Acme', code: 'AC-001' });
   });
 
-  it('validates a document against base rules', () => {
+  it('valida un documento con las reglas básicas', () => {
     const base = {
       entityId: entity.entity_id,
       folio: 1,
@@ -217,7 +217,7 @@ describe('document storage', () => {
     expect(validateDocument({ ...base, totalAmount: 99.5 }).valid).toBe(true);
   });
 
-  it('requires a positive integer folio', () => {
+  it('exige un folio entero positivo', () => {
     const base = { entityId: entity.entity_id, startDate: '2026-08-01', endDate: '2026-08-05' };
     expect(validateDocument(base).errors.folio).toContain('obligatorio');
     expect(validateDocument({ ...base, folio: 0 }).errors.folio).toContain('entero positivo');
@@ -225,7 +225,7 @@ describe('document storage', () => {
     expect(validateDocument({ ...base, folio: '1001' }).valid).toBe(true);
   });
 
-  it('validates subtotal, discount, tax and their relationship', () => {
+  it('valida subtotal, descuento, impuesto y su relación', () => {
     const base = {
       entityId: entity.entity_id,
       folio: 5,
@@ -250,7 +250,7 @@ describe('document storage', () => {
     ).toBe(true);
   });
 
-  it('adds and loads documents linked by entity_id', () => {
+  it('agrega y carga documentos vinculados por entity_id', () => {
     const d = addDocument({
       entityId: entity.entity_id,
       series: 'FAC',
@@ -282,7 +282,7 @@ describe('document storage', () => {
     expect(all[0].notes).toBe('Entrega en almacén');
   });
 
-  it('updates a document', () => {
+  it('actualiza un documento', () => {
     const d = addDocument({
       entityId: entity.entity_id,
       folio: 1001,
@@ -293,7 +293,7 @@ describe('document storage', () => {
     expect(updated.folio).toBe(1002);
   });
 
-  it('deletes a document', () => {
+  it('elimina un documento', () => {
     const d1 = addDocument({
       entityId: entity.entity_id,
       folio: 1,
@@ -312,7 +312,7 @@ describe('document storage', () => {
     expect(all[0].id).toBe(d2.id);
   });
 
-  it('deletes documents for an entity', () => {
+  it('elimina los documentos de un registro', () => {
     const other = addEntity({ name: 'Globex', code: 'GL-002' });
     addDocument({
       entityId: entity.entity_id,
@@ -338,7 +338,7 @@ describe('document storage', () => {
     expect(all[0].entity_id).toBe(other.entity_id);
   });
 
-  it('cascades document deletion when an entity is deleted', () => {
+  it('elimina en cascada los documentos al eliminar un registro', () => {
     const other = addEntity({ name: 'Globex', code: 'GL-002' });
     addDocument({
       entityId: entity.entity_id,
@@ -358,7 +358,7 @@ describe('document storage', () => {
     expect(docs[0].entity_id).toBe(other.entity_id);
   });
 
-  it('persists declared document custom fields', () => {
+  it('guarda los campos personalizados declarados del documento', () => {
     setActiveConfig({
       customFields: [
         {
@@ -390,13 +390,13 @@ describe('document storage', () => {
   });
 });
 
-describe('document status lifecycle', () => {
+describe('Ciclo de vida del estado del documento', () => {
   let entity;
   beforeEach(() => {
     entity = addEntity({ name: 'Acme', code: 'AC-001' });
   });
 
-  it('keeps status free-form when no lifecycle is configured', () => {
+  it('mantiene el estado como texto libre si no hay ciclo de vida configurado', () => {
     const d = addDocument({
       entityId: entity.entity_id,
       folio: 1,
@@ -409,7 +409,7 @@ describe('document status lifecycle', () => {
     expect(updated.status).toBe('otro estado');
   });
 
-  it('rejects unknown statuses on creation when a lifecycle is configured', () => {
+  it('rechaza estados desconocidos al crear cuando hay ciclo de vida configurado', () => {
     setActiveConfig({
       statusLifecycle: {
         statuses: ['cotización', 'pedido', 'facturado'],
@@ -427,7 +427,7 @@ describe('document status lifecycle', () => {
     expect(res.errors.status).toContain('debe ser uno de');
   });
 
-  it('allows any configured status on creation', () => {
+  it('permite cualquier estado configurado al crear', () => {
     setActiveConfig({
       statusLifecycle: {
         statuses: ['cotización', 'pedido', 'facturado'],
@@ -444,7 +444,7 @@ describe('document status lifecycle', () => {
     expect(loadDocuments()[0].status).toBe('pedido');
   });
 
-  it('enforces permitted transitions on update regardless of how a change is submitted', () => {
+  it('aplica las transiciones permitidas al actualizar, sin importar cómo se envíe el cambio', () => {
     setActiveConfig({
       statusLifecycle: {
         statuses: ['cotización', 'pedido', 'facturado'],
@@ -467,7 +467,7 @@ describe('document status lifecycle', () => {
     expect(updateDocument(d.id, { status: 'facturado' }).status).toBe('facturado');
   });
 
-  it('allows keeping the same status on update', () => {
+  it('permite mantener el mismo estado al actualizar', () => {
     setActiveConfig({
       statusLifecycle: { statuses: ['borrador'], transitions: { borrador: [] } }
     });
@@ -482,8 +482,8 @@ describe('document status lifecycle', () => {
   });
 });
 
-describe('clearAll', () => {
-  it('empties both stores', () => {
+describe('clearAll: vaciado completo', () => {
+  it('vacía ambos almacenes', () => {
     const e = addEntity({ name: 'A', code: 'A-1' });
     addDocument({
       entityId: e.entity_id,

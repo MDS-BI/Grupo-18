@@ -69,8 +69,8 @@ afterEach(() => {
   dom.window.close();
 });
 
-describe('US6 - Jefatura scope and sensitive-data restrictions', () => {
-  it('shows only the novedades of the Jefatura team', () => {
+describe('US6 - alcance de la Jefatura y restricciones de datos sensibles', () => {
+  it('muestra solo las novedades del equipo de la Jefatura', () => {
     renderNovedadesView(root, {
       doc: document,
       viewer: { role: 'jefatura', usuario: 'Jefatura A', equipo: [workerA.entity_id] },
@@ -85,7 +85,7 @@ describe('US6 - Jefatura scope and sensitive-data restrictions', () => {
     expect(document.getElementById('novedades-eligibility').textContent).toMatch(/bloqueado/i);
   });
 
-  it('does not let Jefatura access liquidations or salary data', () => {
+  it('no permite a la Jefatura acceder a liquidaciones ni sueldos', () => {
     renderLiquidacionesView(root, {
       doc: document,
       viewer: { role: 'jefatura', usuario: 'Jefatura A', equipo: [workerA.entity_id] }
@@ -97,7 +97,7 @@ describe('US6 - Jefatura scope and sensitive-data restrictions', () => {
     expect(root.textContent).not.toMatch(/\$|sueldo base|renta/i);
   });
 
-  it('enforces the same restrictions at the data layer', () => {
+  it('aplica las mismas restricciones en la capa de datos', () => {
     const jefatura = { role: 'jefatura', usuario: 'Jefatura A', equipo: [workerA.entity_id] };
     expect(canViewLiquidacion({ trabajador: { id: workerA.entity_id } }, jefatura)).toBe(false);
     expect(canAccessSensitive('jefatura', SENSITIVE_DATA.sueldos)).toBe(false);
@@ -120,7 +120,7 @@ describe('US6 - Jefatura scope and sensitive-data restrictions', () => {
     expect(filtered.trabajador.numeroCuenta).toBeUndefined();
   });
 
-  it('does not expose hidden teams to Jefatura through the period selector', () => {
+  it('no muestra equipos ajenos a la Jefatura a través del selector de período', () => {
     const view = renderNovedadesView(root, {
       doc: document,
       viewer: { role: 'jefatura', usuario: 'Jefatura A', equipo: [] },
@@ -131,7 +131,7 @@ describe('US6 - Jefatura scope and sensitive-data restrictions', () => {
     expect(view.getPeriodo()).toBe('2026-09');
   });
 
-  it('keeps the Jefatura role unable to calculate or approve liquidations', () => {
+  it('impide que la Jefatura calcule o apruebe liquidaciones', () => {
     const jefatura = { role: 'jefatura' };
     expect(canViewLiquidacion({ trabajador: { id: 'x' } }, jefatura)).toBe(false);
     expect(canAccessSensitive('analista', SENSITIVE_DATA.sueldos)).toBe(true);

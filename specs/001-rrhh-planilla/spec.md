@@ -742,7 +742,7 @@ Este proyecto especifica el módulo de **Recursos Humanos y Planilla** de un ERP
 - **SC-027**: El 100% de los reportes excluye períodos abiertos o calculados y oculta resultados de grupos con menos de 5 personas.
 - **SC-028** *(retirado; fuera de alcance)*: No hay exportaciones contables ni de nómina. El CSV de asistencia se verifica por nombre, BOM, separador y registro en bitácora (FR-117).
 - **SC-029**: El 100% de los conjuntos de parámetros usados por un Período permanece bloqueado contra modificación y las liquidaciones cerradas conservan sus valores originales.
-- **SC-030**: Todas las historias incluidas en la versión de referencia (US1–US8, US10 y US12) cuentan con pruebas automatizadas que pasan (`npm run test:run`), y cada pantalla de RR.HH. consta en la lista de chequeo visual de `checklists/visual.md`. No se exige una prueba por escenario individual; el detalle de cobertura por historia está en `tasks.md`. El catálogo de pruebas que materializa este criterio (49 archivos y 402 casos) está en `test-plan.md`.
+- **SC-030**: Todas las historias incluidas en la versión de referencia (US1–US8, US10 y US12) cuentan con pruebas automatizadas que pasan (`npm run test:run`), y cada pantalla de RR.HH. consta en la lista de chequeo visual de `checklists/visual.md`. No se exige una prueba por escenario individual; el detalle de cobertura por historia está en `tasks.md`. El catálogo de pruebas que materializa este criterio (49 archivos y 407 casos) está en `test-plan.md`.
 - **SC-031**: El 100% de las pantallas de RR.HH. se muestra completa y operable entre 768 px y 1920 px de ancho, sin desplazamiento horizontal de la página; solo las tablas anchas pueden desplazarse dentro de su propio contenedor.
 
 ## Suposiciones

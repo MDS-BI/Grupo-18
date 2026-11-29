@@ -33,8 +33,8 @@ afterEach(() => {
   dom.window.close();
 });
 
-describe('US14 - period management view', () => {
-  it('lets Jefatura open a period and then close it', () => {
+describe('US4 - pantalla de gestión de períodos', () => {
+  it('permite a la Jefatura abrir un período y luego cerrarlo', () => {
     renderPeriodosView(root, {
       doc: document,
       viewer: { role: 'jefatura', usuario: 'Jefatura RRHH' }
@@ -53,7 +53,7 @@ describe('US14 - period management view', () => {
     expect(document.querySelector('[data-periodo-id="2026-10"]').textContent).toContain('Cerrado');
   });
 
-  it('shows a closed period as read-only for an analyst', () => {
+  it('muestra un período cerrado como solo lectura para el analista', () => {
     cerrarPeriodo('2026-10', { role: 'jefatura', usuario: 'Jefatura RRHH' });
     renderPeriodosView(root, {
       doc: document,
@@ -67,14 +67,14 @@ describe('US14 - period management view', () => {
     expect(row.querySelector('button')).toBeNull();
   });
 
-  it('blocks operations once the period is closed', () => {
+  it('bloquea las operaciones una vez cerrado el período', () => {
     cerrarPeriodo('2026-10', { role: 'jefatura', usuario: 'Jefatura RRHH' });
     expect(() => cerrarPeriodo('2026-10', { role: 'jefatura', usuario: 'Jefatura RRHH' })).toThrow(
       PeriodoCerradoError
     );
   });
 
-  it('reports invalid period input without creating a record', () => {
+  it('informa un período inválido sin crear ningún registro', () => {
     renderPeriodosView(root, {
       doc: document,
       viewer: { role: 'jefatura', usuario: 'Jefatura RRHH' }

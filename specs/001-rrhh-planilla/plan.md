@@ -93,7 +93,7 @@ Estado actual del workspace RR.HH.-only, derivado de `index.html`, `src/module-c
 *COMPROBACIÓN: Debe pasar antes de la investigación de la Fase 0. Reverificar tras el diseño de la Fase 1.*
 
 - **I. Calidad y Mantenibilidad (PASS)**: estructura modular con separación de almacenamiento, dominio, cálculo, seguridad/auditoría y vistas; configuración centralizada; reglas de negocio y permisos encapsulados.
-- **II. Pruebas primero y Verificación (PASS con alcance revisado)**: las tareas incluidas siguen el patrón pruebas antes que implementación; US9 y US11 están fuera de alcance. Las aserciones vigentes son SC-012, SC-020, SC-021 y SC-023 (revisado); SC-011, SC-022, SC-026 y SC-028 están retirados. `npm run test:run`: 49 archivos, 402 pruebas.
+- **II. Pruebas primero y Verificación (PASS con alcance revisado)**: las tareas incluidas siguen el patrón pruebas antes que implementación; US9 y US11 están fuera de alcance. Las aserciones vigentes son SC-012, SC-020, SC-021 y SC-023 (revisado); SC-011, SC-022, SC-026 y SC-028 están retirados. `npm run test:run`: 49 archivos, 407 pruebas.
 - **III. Consistencia de Experiencia de Usuario (PASS)**: mensajes de validación, estados vacíos, estados de solo lectura/bloqueo, denegaciones sin revelar contenido y marco consistente **barra superior + pestañas superiores** (RR.HH.-only, sin barra lateral) en todas las pantallas, incluida la vista imprimible; los Casos Límite están declarados como comportamientos verificables.
 - **IV. Rendimiento y Fiabilidad (PASS con alcance revisado)**: `tests/integration/rrhh-rendimiento.test.js` cubre SC-023 con hasta 200 trabajadores; T109/T111/T115 registran la verificación de SC-012/020/021. No se mide SC-011 ni SC-022.
 - **Quality Standards (verificado en `tasks.md`)**: documentación `docs/rrhh.md` y artefactos de `specs/001-rrhh-planilla/` alineados (T108/T116/T119). `npm run lint` y `npm run build` pasan; `npm run format:check` falla en `src/rrhh/views/trabajadores-view.js` y `tests/integration/rrhh-vacaciones-cargas-reportes.test.js` y se documenta como brecha conocida (T110). La verificación automatizada principal es `npm run test:run`.
@@ -128,7 +128,7 @@ specs/001-rrhh-planilla/
 ├── data-model.md
 ├── quickstart.md
 ├── design-system.md      (tokens, estructura de pantalla y componentes con valores concretos)
-├── test-plan.md          (catálogo de pruebas: 49 archivos y 402 casos)
+├── test-plan.md          (catálogo de pruebas: 49 archivos y 407 casos)
 ├── ui/                   (capturas de referencia de cada pantalla a 1280 px)
 ├── contracts/
 │   └── entity-storage.md

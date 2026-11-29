@@ -34,7 +34,7 @@ async function bootWith(configOverride) {
   await initApp(normalizeConfig(configOverride));
 }
 
-describe('RRHH-only workspace shell', () => {
+describe('Marco del espacio de trabajo solo RR.HH.', () => {
   it('muestra la pantalla de login al iniciar sin sesión', async () => {
     await bootWith(undefined);
     const loginView = document.getElementById('view-login');
@@ -44,12 +44,44 @@ describe('RRHH-only workspace shell', () => {
     expect(document.getElementById('rrhh-sidebar')).toBeNull();
   });
 
-  it('aplica el acento configurado sin renderizar el shell completo', async () => {
+  it('aplica el acento configurado y dibuja el monograma sin el shell completo', async () => {
     const originalTitle = document.title;
     await bootWith({ theme: { accentColor: '#123456' } });
     expect(document.documentElement.style.getPropertyValue('--accent')).toBe('#123456');
-    expect(document.getElementById('logo-mark').textContent).toBe('');
+    const logo = document.getElementById('logo-mark');
+    expect(logo.querySelector('svg.logo-svg')).not.toBeNull();
+    expect(logo.textContent).toMatch(/^[A-ZÁÉÍÓÚÑ]{1,2}$/);
     expect(document.title).toBe(originalTitle);
+  });
+});
+
+describe('Aviso de datos de prueba desactualizados', () => {
+  async function bootComo(rol, version) {
+    const { SEED_LOADED_KEY, SEED_VERSION_KEY } = await import('../../src/rrhh/data/seed.js');
+    const { completeLoginSession } = await import('../../src/rrhh/seguridad/session.js');
+    localStorage.setItem(SEED_LOADED_KEY, 'loaded');
+    if (version) localStorage.setItem(SEED_VERSION_KEY, version);
+    completeLoginSession(rol);
+    globalThis.__ERP_BASE_SEED_DISABLED__ = false;
+    try {
+      await bootWith(undefined);
+    } finally {
+      globalThis.__ERP_BASE_SEED_DISABLED__ = true;
+    }
+  }
+
+  it('avisa al administrador cuando los datos son de una versión anterior', async () => {
+    await bootComo('administrador', '2000-01-01');
+    const aviso = document.getElementById('rrhh-seed-update');
+    expect(aviso.hidden).toBe(false);
+    expect(document.getElementById('rrhh-seed-update-btn').textContent).toBe(
+      'Actualizar datos de prueba'
+    );
+  });
+
+  it('no muestra el aviso a otros roles', async () => {
+    await bootComo('analista', '2000-01-01');
+    expect(document.getElementById('rrhh-seed-update').hidden).toBe(true);
   });
 });
 
