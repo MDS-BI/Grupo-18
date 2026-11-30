@@ -15,7 +15,14 @@ Módulo de Recursos Humanos y Planilla. Aplicación web Vite (HTML/CSS/JS). Pers
 
 `src/module-config.js` define nombre del módulo, etiquetas y datos de empresa emisora.
 
-**Login demo (sin backend):** el usuario ingresa **rol** y **clave**. Credenciales por defecto (documento de referencia en `spec.md`): `administrador`/`admin123`, `analista`/`analista123`, `jefatura`/`jefatura123`, `trabajador`/`trabajador123`. Tras login válido se crea sesión en el navegador; existe **Cerrar sesión** en el encabezado. Para **cambiar de rol** debe cerrar sesión e iniciar sesión de nuevo.
+**Login demo (sin backend):** el usuario ingresa **rol** y **clave**. Tras un login válido se crea sesión en el navegador; existe **Cerrar sesión** en el encabezado. Para **cambiar de rol** debe cerrar sesión e iniciar sesión de nuevo.
+
+| Rol | Clave |
+|---|---|
+| `administrador` | `admin123` |
+| `analista` | `analista123` |
+| `jefatura` | `jefatura123` |
+| `trabajador` | `trabajador123` |
 
 **Representado:** si el rol es **Jefatura** o **Trabajador**, se solicita elegir el **Trabajador representado** según corresponda (equipo para jefatura; propio histórico/cerrado según reglas) antes de operar con alcance restringido.
 

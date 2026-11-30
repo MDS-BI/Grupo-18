@@ -8,18 +8,18 @@
 
 ## Flujo de RR.HH. y Planilla
 
-1. Inicie sesión con **rol y clave demo** (ej. administrador/admin123). Use el botón **Cerrar sesión** en el encabezado para salir. Para usar otro rol, cierre sesión e ingrese de nuevo.
+1. Inicie sesión con **rol y clave demo** (tabla en la pantalla de acceso y en `docs/rrhh.md` §2). Use **Cerrar sesión** en el encabezado para cambiar de rol.
 2. Si ingresa como **Jefatura** o **Trabajador**, seleccione el **Trabajador representado** cuando el sistema lo solicite (jefatura: equipo permitido; Trabajador: propio, activo o desvinculado según reglas).
 3. Con rol Administrador, cargue un conjunto completo de parámetros legales (UF, UTM, IMM, tasas, topes y tramos) para un mes y año. El conjunto se bloquea desde su primer uso.
 4. Cree fichas/contratos según permisos; registre novedades y siga el flujo de aprobación/cálculo/cierre como antes (ver secciones siguientes de este documento).
-3. Cree o abra la ficha de un Trabajador y registre su contrato con sueldo base, jornada, tipo y vigencia. Si cambia el sueldo, registre un nuevo contrato o anexo sin sobrescribir el anterior.
-4. Abra el período mensual en `Planilla` y registre las novedades del mes (horas extra, licencias médicas o ausencias). Las licencias solo guardan tipo y días, sin diagnósticos.
-5. Con rol Jefatura, apruebe o rechace las novedades pendientes. Con rol Analista no se permite aprobar; una novedad rechazada puede corregirse y reenviarse.
-6. Ejecute el cálculo del período. El sistema valida contratos vigentes, novedades aprobadas y parámetros legales vigentes, y genera una liquidación por trabajador con líneas explicables.
-7. Verifique el caso de referencia: sueldo base $1.200.000, 42 h, 5 horas extra, FONASA, AFP 11,27 %, IMM $553.553 y UTM $71.649 deben producir $1.272.908 líquidos y $1.659.456 de costo empleador.
-8. Abra la vista de liquidación, seleccione una línea para ver base, tasa o fórmula y parámetro legal con el mes/año del conjunto aplicado, y use Imprimir / Guardar en PDF.
-9. Cierre el período con rol Jefatura. El cierre congela UF, UTM, IMM y parámetros, y bloquea la edición o recálculo de liquidaciones y novedades.
-10. Consulte la auditoría (solo rol administrador/a de RR.HH.) para ver consultas/cambios de datos sensibles, accesos denegados, cambios de rol y operaciones de respaldo, además de cálculo, aprobación, pago y anulación.
+5. Cree o abra la ficha de un Trabajador y registre su contrato con sueldo base, jornada, tipo y vigencia. Si cambia el sueldo, registre un nuevo contrato o anexo sin sobrescribir el anterior.
+6. Abra el período mensual en `Planilla` y registre las novedades del mes (horas extra, licencias médicas o ausencias). Las licencias solo guardan tipo y días, sin diagnósticos.
+7. Con rol Jefatura, apruebe o rechace las novedades pendientes. Con rol Analista no se permite aprobar; una novedad rechazada puede corregirse y reenviarse.
+8. Ejecute el cálculo del período. El sistema valida contratos vigentes, novedades aprobadas y parámetros legales vigentes, y genera una liquidación por trabajador con líneas explicables.
+9. Verifique el caso de referencia: sueldo base $1.200.000, 42 h, 5 horas extra, FONASA, AFP 11,27 %, IMM $553.553 y UTM $71.649 deben producir $1.272.908 líquidos y $1.659.456 de costo empleador.
+10. Abra la vista de liquidación, seleccione una línea para ver base, tasa o fórmula y parámetro legal con el mes/año del conjunto aplicado, y use Imprimir / Guardar en PDF.
+11. Cierre el período con rol Jefatura. El cierre congela UF, UTM, IMM y parámetros, y bloquea la edición o recálculo de liquidaciones y novedades.
+12. Consulte la auditoría (solo rol administrador/a de RR.HH.) para ver consultas/cambios de datos sensibles, accesos denegados, cambios de rol y operaciones de respaldo, además de cálculo, aprobación, pago y anulación.
 
 ### Validación de RR.HH.
 

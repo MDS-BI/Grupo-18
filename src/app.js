@@ -182,8 +182,7 @@ function handleLoginSubmit(event) {
       passwordToggle?.hide();
       if (feedback) {
         feedback.hidden = false;
-        feedback.textContent =
-          'Credenciales inválidas. Use: administrador/admin123, analista/analista123, jefatura/jefatura123, trabajador/trabajador123';
+        feedback.textContent = 'Credenciales inválidas. Revise el rol y la clave demo.';
       }
       return;
     }

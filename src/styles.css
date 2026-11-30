@@ -247,6 +247,20 @@ button {
   text-align: center;
 }
 
+.rrhh-demo-credentials {
+  margin-top: 14px;
+}
+
+#login-demo-credentials {
+  margin-top: 6px;
+}
+
+#login-demo-credentials th,
+#login-demo-credentials td {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
 /* --------------------------------------------------------------- headings */
 
 .eyebrow {

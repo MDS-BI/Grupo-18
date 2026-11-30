@@ -18,14 +18,21 @@ Este proyecto especifica el módulo de **Recursos Humanos y Planilla** de un ERP
 ### Session 2026-11-08
 
 - Q: ¿Dónde deben definirse las entidades de Recursos Humanos que usan las Historias de Usuario 1–4 (Trabajador, Contrato, Novedad y Período de remuneración)? → A: Opción A — definir Trabajador, Contrato, Novedad y Período en las Entidades Clave de 001, remitiendo el detalle al data-model de `001-rrhh-planilla`.
-- Q: ¿La identidad y el rol del usuario deben provenir de una autenticación real o de una sesión simulada con selector de rol? → A: Opción A (original) — sesión simulada con selector de rol, sin credenciales ni backend.
+- Q: ¿La identidad y el rol del usuario deben provenir de una autenticación real o de una sesión simulada con selector de rol? → A: Opción A (original) — sesión simulada con selector de rol y sin backend; en la sesión 2026-06-19 se incorporaron credenciales demo (ver más abajo).
 - Q: ¿Cómo se cargan y actualizan los parámetros legales (UF, UTM, tasas y tramos) para cada período? → A: Opción A — carga manual versionada por un administrador mediante formulario o archivo de configuración, sin integración con servicios externos.
 - Q: ¿Durante cuánto tiempo debe conservarse la bitácora de auditoría exigida por la Ley 21.719? → A: Opción A — mientras dure la relación laboral y 6 años después del término (validar con asesoría legal).
 - Q: ¿La versión inicial debe incluir exportación e importación de datos para respaldo y restauración? → A: Opción A — exportación e importación completa en JSON para respaldo y restauración.
 
 ### Session 2026-06-19
 
-- Q: ¿Cómo se accede a la aplicación? → A: Ingreso con **rol y clave demo** (autenticación simulada local). El rol se elige/valida en el acceso; no existe autenticación real ni backend. Credenciales demo por defecto (documentadas): `administrador`/`admin123`, `analista`/`analista123`, `jefatura`/`jefatura123`, `trabajador`/`trabajador123`. La sesión autenticada vive en el navegador (p. ej. almacenamiento de sesión) y al refrescar puede requerirse reingreso según implementación.
+- Q: ¿Cómo se accede a la aplicación? → A: Ingreso con **rol y clave demo** (autenticación simulada local). El rol se elige/valida en el acceso; no existe autenticación real ni backend. La sesión autenticada vive en el navegador (p. ej. almacenamiento de sesión) y al refrescar puede requerirse reingreso según implementación.
+
+  | Rol | Clave |
+  |---|---|
+  | `administrador` | `admin123` |
+  | `analista` | `analista123` |
+  | `jefatura` | `jefatura123` |
+  | `trabajador` | `trabajador123` |
 - Q: ¿Se permite cambiar de rol sin cerrar sesión? → A: No en el flujo simplificado: para cambiar de rol se debe **cerrar sesión** e ingresar de nuevo con otra cuenta demo (o misma clave según diseño), evitando cambios implícitos de permisos en caliente salvo que se especifique lo contrario.
 - Q: ¿Qué comportamiento tienen los roles Jefatura y Trabajador al ingresar? → A: Tras autenticarse con rol **Jefatura** o **Trabajador**, el sistema debe permitir **elegir a qué persona (Trabajador representado) corresponde la sesión** cuando aplique (para visibilidad de equipo/liquidaciones personales), con validaciones coherentes con las reglas existentes (jefatura solo equipo asignado; trabajador solo sus datos). Debe existir un **botón "Cerrar sesión"** visible en el encabezado.
 

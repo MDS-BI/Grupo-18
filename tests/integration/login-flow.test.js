@@ -53,14 +53,22 @@ afterEach(() => {
 });
 
 describe('Login flow (demo)', () => {
-  it('muestra credenciales demo en pantalla', async () => {
+  it('muestra credenciales demo en filas y columnas', async () => {
     await bootApp();
     expect(qs('view-login').hidden).toBe(false);
-    const text = document.body.textContent || '';
-    expect(text).toContain('administrador/admin123');
-    expect(text).toContain('analista/analista123');
-    expect(text).toContain('jefatura/jefatura123');
-    expect(text).toContain('trabajador/trabajador123');
+    const table = qs('login-demo-credentials');
+    expect(table).not.toBeNull();
+    const headers = [...table.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    expect(headers).toEqual(['Rol', 'Clave']);
+    const rows = [...table.querySelectorAll('tbody tr')].map((tr) =>
+      [...tr.children].map((cell) => cell.textContent.trim())
+    );
+    expect(rows).toEqual([
+      ['administrador', 'admin123'],
+      ['analista', 'analista123'],
+      ['jefatura', 'jefatura123'],
+      ['trabajador', 'trabajador123']
+    ]);
   });
 
   it('muestra error con credenciales inválidas', async () => {
@@ -72,6 +80,7 @@ describe('Login flow (demo)', () => {
     const feedback = qs('login-feedback');
     expect(feedback.hidden).toBe(false);
     expect(feedback.textContent.toLowerCase()).toContain('credenciales');
+    expect(feedback.textContent).not.toContain('admin123');
     expect(qs('view-login').hidden).toBe(false);
   });
 
