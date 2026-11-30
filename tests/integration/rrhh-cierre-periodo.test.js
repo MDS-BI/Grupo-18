@@ -66,8 +66,8 @@ function calculate(periodo = '2026-09', extra = {}) {
   });
 }
 
-describe('US15 - period closure, frozen values and read-only history', () => {
-  it('freezes UF, UTM, IMM and the complete legal parameter snapshot', () => {
+describe('US4 - cierre del período, valores congelados e historial de solo lectura', () => {
+  it('congela UF, UTM, IMM y la copia completa de los parámetros legales', () => {
     abrirPeriodo('2026-09', jefatura);
     const closed = cerrarPeriodo('2026-09', jefatura);
 
@@ -93,7 +93,7 @@ describe('US15 - period closure, frozen values and read-only history', () => {
     expect(getPeriodo('2026-09').estado).toBe('cerrado');
   });
 
-  it('blocks recalculation and state changes after closing', () => {
+  it('bloquea el recálculo y los cambios de estado después del cierre', () => {
     const result = calculate();
     expect(result.liquidaciones).toHaveLength(1);
     const id = result.liquidaciones[0].id;
@@ -106,7 +106,7 @@ describe('US15 - period closure, frozen values and read-only history', () => {
     expect(listLiquidacionesPeriodo('2026-09')[0].estado).toBe('calculada');
   });
 
-  it('keeps existing liquidations unchanged after closing and adding parameters', () => {
+  it('mantiene intactas las liquidaciones tras cerrar y agregar parámetros', () => {
     const before = calculate().liquidaciones[0];
     cerrarPeriodo('2026-09', jefatura);
     const afterClose = listLiquidacionesPeriodo('2026-09')[0];
@@ -134,17 +134,17 @@ describe('US15 - period closure, frozen values and read-only history', () => {
     expect(getPeriodo('2026-09').estado).toBe('cerrado');
   });
 
-  it('does not allow a closed period to be reopened or recalculated', () => {
+  it('no permite reabrir ni recalcular un período cerrado', () => {
     cerrarPeriodo('2026-09', jefatura);
     expect(() => abrirPeriodo('2026-09', jefatura)).toThrow(/reabrir/i);
   });
 
-  it('rejects closing a period that is already closed', () => {
+  it('rechaza cerrar un período que ya está cerrado', () => {
     cerrarPeriodo('2026-09', jefatura);
     expect(() => cerrarPeriodo('2026-09', jefatura)).toThrow(PeriodoCerradoError);
   });
 
-  it('rejects an invalid period record before saving', () => {
+  it('rechaza un período inválido antes de guardarlo', () => {
     expect(() => saveLiquidacion({ id: 'x' })).toThrow(/inv.lida/i);
     expect(() => cerrarPeriodo('2026-13', jefatura)).toThrow();
     expect(crearPeriodo({ id: '2026-09' }).estado).toBe('abierto');

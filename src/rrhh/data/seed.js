@@ -71,6 +71,12 @@ import {
 
 export const SEED_LOADED_KEY = 'erp_rrhh:seedLoaded';
 export const SEED_CLOSED_PERIOD_KEY = 'erp_rrhh:seedClosedPeriod';
+/**
+ * Version of the demo dataset. Bump it whenever SEED_DATASET or the demo
+ * generators change, so browsers holding older demo data are told to update.
+ */
+export const SEED_VERSION = '2026-11-29';
+export const SEED_VERSION_KEY = 'erp_rrhh:seedVersion';
 export const SEED_DISABLE_FLAG = '__ERP_BASE_SEED_DISABLED__';
 
 /** Deliberately invalid; exported only for validation tests. */
@@ -102,7 +108,8 @@ const JEFATURA = {
 
 export const SEED_DATASET = Object.freeze({
   periodos: [
-    { id: PERIODO_CERRADO, estado: 'cerrado' },
+    // Se crea abierto para registrar novedades de ejemplo; crearLiquidacionesPeriodoCerrado lo cierra al final.
+    { id: PERIODO_CERRADO, estado: 'abierto' },
     { id: PERIODO_CALCULADO, estado: 'abierto' },
     { id: PERIODO_ABIERTO, estado: 'abierto' }
   ],
@@ -466,6 +473,38 @@ export const SEED_DATASET = Object.freeze({
     }
   ],
   novedades: [
+    {
+      trabajadorKey: 'ana',
+      periodo: PERIODO_CERRADO,
+      tipo: 'horas_extra',
+      cantidad: 8,
+      fechaInicio: '2026-08-10',
+      fechaFin: '2026-08-11',
+      justificacion: 'Apoyo en cierre de nómina de agosto.',
+      observacion: 'Horas extra aprobadas para el período cerrado de ejemplo.',
+      estadoFinal: 'aprobada'
+    },
+    {
+      trabajadorKey: 'mateo',
+      periodo: PERIODO_CERRADO,
+      tipo: 'ausencia',
+      cantidad: 1,
+      fechaInicio: '2026-08-18',
+      fechaFin: '2026-08-18',
+      observacion: 'Ausencia registrada en período cerrado para reportes.',
+      estadoFinal: 'aprobada'
+    },
+    {
+      trabajadorKey: 'luis',
+      periodo: PERIODO_CERRADO,
+      tipo: 'horas_extra',
+      cantidad: 5,
+      fechaInicio: '2026-08-24',
+      fechaFin: '2026-08-26',
+      justificacion: 'Regularización contable de fin de mes.',
+      observacion: 'Horas extra aprobadas para el período cerrado de ejemplo.',
+      estadoFinal: 'aprobada'
+    },
     {
       trabajadorKey: 'ana',
       periodo: PERIODO_CALCULADO,
@@ -1023,8 +1062,25 @@ export function loadSeedData({ reset = true, mark = true } = {}) {
   if (mark) {
     storage().setItem(SEED_LOADED_KEY, 'loaded');
     storage().setItem(SEED_CLOSED_PERIOD_KEY, 'loaded');
+    storage().setItem(SEED_VERSION_KEY, SEED_VERSION);
   }
   return getSeedSummary();
+}
+
+/** Version of the demo data stored in this browser, or null if unknown. */
+export function versionDatosPrueba() {
+  return storage()?.getItem(SEED_VERSION_KEY) || null;
+}
+
+/**
+ * True when this browser holds demo data from an older dataset version (or
+ * data loaded before versions existed). Nothing is replaced automatically:
+ * the administrator decides whether to restore, since it overwrites RR.HH. data.
+ */
+export function datosPruebaDesactualizados() {
+  if (isSeedDisabled() || !storage()) return false;
+  if (!storage().getItem(SEED_LOADED_KEY)) return false;
+  return versionDatosPrueba() !== SEED_VERSION;
 }
 
 export function restoreSeedData() {

@@ -52,7 +52,7 @@ afterEach(() => {
   dom.window.close();
 });
 
-describe('Login flow (demo)', () => {
+describe('Flujo de inicio de sesión (demo)', () => {
   it('muestra credenciales demo en filas y columnas', async () => {
     await bootApp();
     expect(qs('view-login').hidden).toBe(false);

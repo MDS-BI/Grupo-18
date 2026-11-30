@@ -52,8 +52,8 @@ afterEach(() => {
   resetAuditoria();
 });
 
-describe('US14/US6 - role matrix and permission guards', () => {
-  it('allows the analyst to register and edit but never approve or close', () => {
+describe('US3/US6 - matriz de roles y controles de permisos', () => {
+  it('permite al analista registrar y editar, pero nunca aprobar ni cerrar', () => {
     expect(can('analista', 'canRegisterNovedades')).toBe(true);
     expect(can('analista', 'canEditNovedades')).toBe(true);
     expect(can('analista', 'canApproveNovedades')).toBe(false);
@@ -61,7 +61,7 @@ describe('US14/US6 - role matrix and permission guards', () => {
     expect(can('analista', 'canApproveLiquidaciones')).toBe(false);
   });
 
-  it('reserves approval, rejection and period closure for Jefatura', () => {
+  it('reserva la aprobación, el rechazo y el cierre de período a la Jefatura', () => {
     expect(can('jefatura', 'canApproveNovedades')).toBe(true);
     expect(can('jefatura', 'canClosePeriodos')).toBe(true);
     expect(can('jefatura', 'canViewLiquidaciones')).toBe(false);
@@ -69,28 +69,28 @@ describe('US14/US6 - role matrix and permission guards', () => {
     expect(can('jefatura', 'canViewDatosBancarios')).toBe(false);
   });
 
-  it('gives the administrator every sensitive permission', () => {
+  it('da al administrador todos los permisos sensibles', () => {
     for (const dataType of Object.values(SENSITIVE_DATA)) {
       expect(canAccessSensitive('administrador', dataType)).toBe(true);
     }
     expect(can('administrador', 'canClosePeriodos')).toBe(true);
   });
 
-  it('supports legacy role names used by the liquidation view', () => {
+  it('admite los nombres de rol antiguos que usa la vista de liquidación', () => {
     expect(ROLE_MATRIX.analista_rrhh).toBeDefined();
     expect(canAccessSensitive('analista_rrhh', SENSITIVE_DATA.sueldos)).toBe(true);
     expect(canAccessSensitive('trabajador', SENSITIVE_DATA.cuentas_bancarias)).toBe(true);
     expect(canAccessSensitive('auditor', SENSITIVE_DATA.cuotas_sindicales)).toBe(true);
   });
 
-  it('denies unknown or missing roles by default', () => {
+  it('niega por defecto los roles desconocidos o ausentes', () => {
     expect(canAccessSensitive('rol-inexistente', SENSITIVE_DATA.sueldos)).toBe(false);
     expect(canAccessSensitive(undefined, SENSITIVE_DATA.sueldos)).toBe(false);
     expect(can(undefined, 'canRegisterNovedades')).toBe(false);
     expect(canViewLiquidacion({ trabajador: { id: 't1' } }, { role: 'desconocido' })).toBe(false);
   });
 
-  it('scopes liquidations to the worker role and its own record', () => {
+  it('limita las liquidaciones del rol Trabajador a su propio registro', () => {
     const liquidacion = { trabajador: { id: 'trab-1' } };
     expect(canViewLiquidacion(liquidacion, { role: 'trabajador', trabajadorId: 'trab-1' })).toBe(
       true
@@ -101,7 +101,7 @@ describe('US14/US6 - role matrix and permission guards', () => {
     expect(canViewLiquidacion(liquidacion, { role: 'analista' })).toBe(true);
   });
 
-  it('hides sensitive line concepts according to the role', () => {
+  it('oculta los conceptos sensibles según el rol', () => {
     const line = { esSensible: true, clasificacion: SENSITIVE_DATA.cuotas_sindicales };
     expect(canViewLine(line, { role: 'analista' })).toBe(false);
     expect(canViewLine(line, { role: 'auditor' })).toBe(true);
@@ -109,8 +109,8 @@ describe('US14/US6 - role matrix and permission guards', () => {
   });
 });
 
-describe('US14 - simulated session persistence', () => {
-  it('stores the role and exposes a viewer context', () => {
+describe('US6 - persistencia de la sesión simulada', () => {
+  it('guarda el rol y expone el contexto del usuario', () => {
     setRole('jefatura', { usuario: 'Jefatura RRHH', equipo: ['trab-1'] });
     const raw = JSON.parse(store.get(SESSION_KEY));
     expect(raw.rol).toBe('jefatura');
@@ -122,20 +122,20 @@ describe('US14 - simulated session persistence', () => {
     expect(viewer.equipo).toEqual(['trab-1']);
   });
 
-  it('falls back to the default session when storage is corrupted', () => {
+  it('vuelve a la sesión por defecto si el almacenamiento está dañado', () => {
     store.set(SESSION_KEY, '{not-json');
     expect(getSession().rol).toBe('');
   });
 
-  it('preserves an unknown stored role so access is denied instead of granted', () => {
+  it('conserva un rol guardado desconocido para negar el acceso en vez de concederlo', () => {
     setSession({ rol: 'intruso' });
     expect(getViewer().role).toBe('intruso');
     expect(canAccessSensitive(getViewer().role, SENSITIVE_DATA.sueldos)).toBe(false);
   });
 });
 
-describe('US6 - sensitive data guards and audit trail', () => {
-  it('throws and audits a denied sensitive read', () => {
+describe('US6 - protección de datos sensibles y rastro de auditoría', () => {
+  it('lanza un error y audita una lectura sensible denegada', () => {
     expect(() =>
       assertSensitiveAccess('jefatura', SENSITIVE_DATA.sueldos, {
         tabla: 'liquidaciones',
@@ -150,14 +150,14 @@ describe('US6 - sensitive data guards and audit trail', () => {
     expect(rows[0].motivo).toContain('sueldos');
   });
 
-  it('allows authorised access without an audit denial', () => {
+  it('permite el acceso autorizado sin registrar una denegación', () => {
     expect(assertSensitiveAccess('analista', SENSITIVE_DATA.sueldos)).toBe(true);
     expect(canAccess('analista', SENSITIVE_DATA.liquidaciones)).toBe(true);
     expect(canAccess('jefatura', SENSITIVE_DATA.liquidaciones)).toBe(false);
     expect(listAuditoria({ accion: 'acceso_denegado' })).toHaveLength(0);
   });
 
-  it('registers consultations with user, role, action and timestamp', () => {
+  it('registra las consultas con usuario, rol, acción y marca de tiempo', () => {
     setRole('auditor', { usuario: 'Auditora Interna' });
     const entry = auditarConsulta({
       tabla: 'liquidaciones',
@@ -174,7 +174,7 @@ describe('US6 - sensitive data guards and audit trail', () => {
     expect(listAuditoria()).toHaveLength(1);
   });
 
-  it('rejects editing and deleting audit entries', () => {
+  it('rechaza editar y eliminar registros de auditoría', () => {
     registrarAuditoria({ accion: 'crear', tabla: 'novedades', registroId: 'nov-1' });
     expect(() => editarAuditoria()).toThrow(/solo inserci/i);
     expect(() => eliminarAuditoria()).toThrow(/solo inserci/i);
@@ -182,7 +182,7 @@ describe('US6 - sensitive data guards and audit trail', () => {
     expect(store.has(AUDITORIA_KEY)).toBe(true);
   });
 
-  it('filters unauthorised lines and masks confidential amounts and bank data', () => {
+  it('filtra las líneas no autorizadas y enmascara montos confidenciales y datos bancarios', () => {
     const liquidacion = {
       sueldoBase: 1200000,
       totalImponible: 1200000,

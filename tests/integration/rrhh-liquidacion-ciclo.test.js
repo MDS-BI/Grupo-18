@@ -105,8 +105,8 @@ afterEach(() => {
   dom.window.close();
 });
 
-describe('US15 - liquidation approval, payment, annulment and traceability', () => {
-  it('approves and pays a calculated liquidation with actor and timestamps', () => {
+describe('US4 - aprobación, pago, anulación y trazabilidad de liquidaciones', () => {
+  it('aprueba y paga una liquidación calculada con actor y marcas de tiempo', () => {
     const liquidation = calculate();
     expect(liquidation.estado).toBe('calculada');
     expect(liquidation.aprobadoPor).toBeUndefined();
@@ -125,7 +125,7 @@ describe('US15 - liquidation approval, payment, annulment and traceability', () 
     expect(getLiquidacion(liquidation.id).estado).toBe('pagada');
   });
 
-  it('rejects invalid transitions', () => {
+  it('rechaza las transiciones inválidas', () => {
     const liquidation = calculate();
     expect(() => pagarLiquidacion(liquidation.id, admin)).toThrow(/pagada|transici/i);
     aprobarLiquidacion(liquidation.id, gerencia);
@@ -136,7 +136,7 @@ describe('US15 - liquidation approval, payment, annulment and traceability', () 
     expect(() => aprobarLiquidacion(liquidation.id, gerencia)).toThrow(/pagada|transici/i);
   });
 
-  it('annuls a calculated liquidation with a mandatory motive', () => {
+  it('anula una liquidación calculada con motivo obligatorio', () => {
     const liquidation = calculate('2026-10');
     expect(() => anularLiquidacion(liquidation.id, admin, '')).toThrow(/motivo/i);
 
@@ -148,7 +148,7 @@ describe('US15 - liquidation approval, payment, annulment and traceability', () 
     expect(() => pagarLiquidacion(liquidation.id, admin)).toThrow(/anulada|transici/i);
   });
 
-  it('records user, role and action for every lifecycle change and sensitive read', () => {
+  it('registra usuario, rol y acción en cada cambio de estado y lectura sensible', () => {
     const liquidation = calculate();
     aprobarLiquidacion(liquidation.id, gerencia);
     pagarLiquidacion(liquidation.id, admin);
@@ -172,7 +172,7 @@ describe('US15 - liquidation approval, payment, annulment and traceability', () 
     expect(read.registroId).toBe(liquidation.id);
   });
 
-  it('drives the same lifecycle from the liquidation view', () => {
+  it('recorre el mismo ciclo de vida desde la vista de la liquidación', () => {
     calculate();
     renderLiquidacionesView(root, {
       doc: document,

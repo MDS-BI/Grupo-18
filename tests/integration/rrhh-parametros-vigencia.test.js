@@ -63,8 +63,8 @@ function gratificacion(liquidacion) {
   return liquidacion.lineas.find((line) => line.concepto === 'Gratificación legal');
 }
 
-describe('US15 - versioned legal parameters by validity date', () => {
-  it('resolves each parameter version against the requested date', () => {
+describe('US12 - parámetros legales versionados por fecha de vigencia', () => {
+  it('resuelve cada versión del parámetro según la fecha consultada', () => {
     expect(parametrosVigentes('2026-08-31').IMM.valor).toBe(553553);
     expect(parametrosVigentes('2026-09-01').IMM.valor).toBe(553553);
     expect(parametrosVigentes('2026-08-31').APORTE_EMP_PREVISIONAL.valor).toBe(3.5);
@@ -89,7 +89,7 @@ describe('US15 - versioned legal parameters by validity date', () => {
     ).toBeNull();
   });
 
-  it('applies a validity change only to later periods', () => {
+  it('aplica un cambio de vigencia solo a los períodos posteriores', () => {
     const augustBefore = calculate('2026-08');
     const septemberBefore = calculate('2026-09');
     expect(gratificacion(augustBefore).monto).toBe(219115);
@@ -121,7 +121,7 @@ describe('US15 - versioned legal parameters by validity date', () => {
     );
   });
 
-  it('keeps the stored snapshot of an earlier period untouched', () => {
+  it('mantiene intacta la copia guardada de un período anterior', () => {
     const august = calculate('2026-08');
     const augustSnapshot = JSON.stringify(august);
     calculate('2026-09');
@@ -141,7 +141,7 @@ describe('US15 - versioned legal parameters by validity date', () => {
     expect(gratificacion(storedAugust).monto).toBe(219115);
   });
 
-  it('does not leak later parameter versions into earlier periods', () => {
+  it('no aplica versiones posteriores de un parámetro a períodos anteriores', () => {
     agregarParametro({
       codigo: 'UTM',
       descripcion: 'UTM revisada',
@@ -157,7 +157,7 @@ describe('US15 - versioned legal parameters by validity date', () => {
     expect(september.impuesto).toBe(7363);
   });
 
-  it('rejects incomplete parameter versions', () => {
+  it('rechaza versiones incompletas de parámetros', () => {
     expect(() => agregarParametro({ codigo: 'IMM' })).toThrow(/vigencia/i);
     expect(() => agregarParametro({ vigenciaDesde: '2026-10-01' })).toThrow(/c.digo/i);
   });

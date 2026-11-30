@@ -31,8 +31,8 @@ afterEach(() => {
   resetAuditoria();
 });
 
-describe('US6 - insert-only audit log', () => {
-  it('persists user, role, timestamp, action and affected record', () => {
+describe('US6 - bitácora de solo inserción', () => {
+  it('guarda usuario, rol, marca de tiempo, acción y registro afectado', () => {
     setRole('jefatura', { usuario: 'Jefatura Norte' });
     const entry = registrarAuditoria({
       accion: 'aprobar',
@@ -57,7 +57,7 @@ describe('US6 - insert-only audit log', () => {
     expect(stored[0].id).toBe(entry.id);
   });
 
-  it('never stores field values, only field names', () => {
+  it('nunca guarda valores de campos, solo sus nombres', () => {
     registrarAuditoria({
       accion: 'editar',
       tabla: 'liquidaciones',
@@ -70,7 +70,7 @@ describe('US6 - insert-only audit log', () => {
     expect(serialized).not.toContain('123456789');
   });
 
-  it('keeps insertion order and supports filters', () => {
+  it('conserva el orden de inserción y permite filtros', () => {
     registrarAuditoria({ accion: 'crear', tabla: 'novedades', registroId: 'n1', rol: 'analista' });
     registrarAuditoria({
       accion: 'aprobar',
@@ -93,7 +93,7 @@ describe('US6 - insert-only audit log', () => {
     expect(traceAuditoria({ tabla: 'liquidaciones', registroId: 'l1' })).toHaveLength(1);
   });
 
-  it('supports date-range queries', () => {
+  it('permite consultas por rango de fechas', () => {
     registrarAuditoria({
       accion: 'crear',
       tabla: 'novedades',
@@ -111,7 +111,7 @@ describe('US6 - insert-only audit log', () => {
     expect(listAuditoria({ hasta: '2026-09-10' })).toHaveLength(1);
   });
 
-  it('records sensitive queries as ver_sensible', () => {
+  it('registra las consultas sensibles como ver_sensible', () => {
     const entry = auditarConsultaSensible({
       tabla: 'liquidaciones',
       registroId: 'liq-2',
@@ -121,7 +121,7 @@ describe('US6 - insert-only audit log', () => {
     expect(listAuditoria({ accion: 'ver_sensible' })).toHaveLength(1);
   });
 
-  it('rejects every attempt to edit or delete an entry', () => {
+  it('rechaza todo intento de editar o eliminar un registro', () => {
     registrarAuditoria({ accion: 'crear', tabla: 'novedades', registroId: 'n1' });
     const before = store.get(AUDITORIA_KEY);
 

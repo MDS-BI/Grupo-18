@@ -1,5 +1,7 @@
 # Investigación: Módulo de Recursos Humanos y Planilla
 
+> **DOCUMENTO HISTÓRICO — NO USAR COMO REFERENCIA DE IMPLEMENTACIÓN.** Recoge decisiones de 2026-11-08 superadas por el código vigente. Para reimplementar la versión de presentación prevalecen `spec.md`, `plan.md`, `data-model.md`, `tasks.md`, `contracts/` y `checklists/visual.md`; ante cualquier discrepancia manda el código actual. En particular: no hay carga manual de parámetros (son datos semilla con vigencia por fecha), no hay respaldo JSON (FR-060 retirado; solo FR-060a), el ingreso sí usa rol y clave demo, y no existe un `spec.md` 002. Este documento no se regenera; solo se marca su vigencia.
+
 ## Decisión: Usar Vite con HTML, CSS y JavaScript vanilla
 
 **Justificación**: La solicitud enfatiza un enfoque de mínimas librerías y una implementación ligera. Vite proporciona una experiencia de desarrollo rápida y un pipeline de construcción simple sin requerir un framework más pesado. JavaScript vanilla mantiene la aplicación fácil de entender, fácil de probar y fácil de mantener para una pequeña aplicación de página única.
@@ -13,7 +15,7 @@
 ## Decisiones adicionales
 
 - Se usará localStorage del navegador para la persistencia porque el módulo atiende a una sola empresa y no necesita almacenamiento del lado servidor.
-- La interfaz será una experiencia de página única con un panel principal de alertas y una barra lateral con las pantallas de RR.HH.
+- La interfaz será una experiencia de página única con un panel principal de alertas y pestañas superiores con las pantallas de RR.HH.
 - La aplicación favorecerá la mejora progresiva y los controles de formulario nativos accesibles sobre widgets personalizados complejos.
 - Cada Trabajador tiene un identificador público autogenerado (`entity_id`) que vincula sus contratos, novedades, liquidaciones y demás registros del módulo.
 - La generación de identidad, las marcas de tiempo y la integridad referencial residen en la capa de almacenamiento (`src/storage.js` y `src/rrhh/storage-rrhh.js`).
@@ -22,7 +24,7 @@
 
 ### Sesión simulada con selector de rol
 
-**Decisión**: La identidad se simula con un selector de rol en la interfaz (Administrador, Jefatura, Analista/Trabajador) y una sesión en memoria; no hay credenciales ni backend de autenticación.
+**Decisión**: La identidad se simula con inicio de sesión con rol y clave demo en la interfaz (Administrador, Jefatura, Analista/Trabajador) y una sesión en memoria; no hay backend de autenticación.
 
 **Justificación**: Permite demostrar permisos y auditoría sin introducir seguridad de servidor fuera del alcance del MVP.
 

@@ -10,54 +10,42 @@
 
 1. Inicie sesión con **rol y clave demo** (tabla en la pantalla de acceso y en `docs/rrhh.md` §2). Use **Cerrar sesión** en el encabezado para cambiar de rol.
 2. Si ingresa como **Jefatura** o **Trabajador**, seleccione el **Trabajador representado** cuando el sistema lo solicite (jefatura: equipo permitido; Trabajador: propio, activo o desvinculado según reglas).
-3. Con rol Administrador, cargue un conjunto completo de parámetros legales (UF, UTM, IMM, tasas, topes y tramos) para un mes y año. El conjunto se bloquea desde su primer uso.
-4. Cree fichas/contratos según permisos; registre novedades y siga el flujo de aprobación/cálculo/cierre como antes (ver secciones siguientes de este documento).
-5. Cree o abra la ficha de un Trabajador y registre su contrato con sueldo base, jornada, tipo y vigencia. Si cambia el sueldo, registre un nuevo contrato o anexo sin sobrescribir el anterior.
-6. Abra el período mensual en `Planilla` y registre las novedades del mes (horas extra, licencias médicas o ausencias). Las licencias solo guardan tipo y días, sin diagnósticos.
-7. Con rol Jefatura, apruebe o rechace las novedades pendientes. Con rol Analista no se permite aprobar; una novedad rechazada puede corregirse y reenviarse.
-8. Ejecute el cálculo del período. El sistema valida contratos vigentes, novedades aprobadas y parámetros legales vigentes, y genera una liquidación por trabajador con líneas explicables.
-9. Verifique el caso de referencia: sueldo base $1.200.000, 42 h, 5 horas extra, FONASA, AFP 11,27 %, IMM $553.553 y UTM $71.649 deben producir $1.272.908 líquidos y $1.659.456 de costo empleador.
-10. Abra la vista de liquidación, seleccione una línea para ver base, tasa o fórmula y parámetro legal con el mes/año del conjunto aplicado, y use Imprimir / Guardar en PDF.
-11. Cierre el período con rol Jefatura. El cierre congela UF, UTM, IMM y parámetros, y bloquea la edición o recálculo de liquidaciones y novedades.
-12. Consulte la auditoría (solo rol administrador/a de RR.HH.) para ver consultas/cambios de datos sensibles, accesos denegados, cambios de rol y operaciones de respaldo, además de cálculo, aprobación, pago y anulación.
+3. Los parámetros legales y tramos ya están en el dataset semilla con vigencia por fecha; no hay carga manual ni conjuntos por mes/año. El cálculo resuelve los vigentes al período y el cierre congela el snapshot en `parametrosCongelados`.
+4. Cree o abra la ficha de un Trabajador y registre su contrato con sueldo base, jornada, tipo y vigencia. Si cambia el sueldo, registre un nuevo contrato o anexo sin sobrescribir el anterior.
+5. Abra el período mensual en **Planilla y liquidaciones** (alias interno `liquidaciones`) y registre las novedades del mes (horas extra, licencias médicas o ausencias). Las licencias solo guardan tipo y días, sin diagnósticos.
+6. Con rol Jefatura, apruebe o rechace las novedades pendientes. Con rol Analista no se permite aprobar; una novedad rechazada puede corregirse y reenviarse.
+7. Ejecute el cálculo del período. El sistema valida contratos con vigencia en el período, novedades aprobadas y parámetros vigentes, y genera una liquidación por trabajador con líneas explicables. El sueldo proporcional usa el mes comercial de 30 días con tope 30.
+8. Verifique el cálculo con las pruebas de integración. El caso histórico de días naturales (31 en enero) no se usa sin recalcularlo con el mes comercial de 30 días.
+9. Abra la vista de liquidación, seleccione una línea para ver base, tasa o fórmula y el parámetro legal con su vigencia aplicada, y use **Imprimir / Guardar en PDF**.
+10. Cierre el período con rol Jefatura. El cierre congela los parámetros vigentes y bloquea la edición o recálculo de liquidaciones y novedades. No se solicita ni guarda `fechaPago` en el período.
+11. Consulte la auditoría (solo rol administrador/a de RR.HH.) para ver consultas/cambios de datos sensibles, accesos denegados, cambios de rol, exportación de asistencia, además de cálculo, aprobación, pago y anulación. No hay operaciones de respaldo JSON.
 
 ### Validación de RR.HH.
 
-- Una liquidación no se genera para un trabajador sin contrato vigente en el período.
+- Al abrir la aplicación aparece la pantalla de ingreso y no una página en blanco; una página en blanco indica que el arranque desde `main.js` no se ejecutó.
+- Una liquidación no se genera para un trabajador sin contrato cuya vigencia comprenda al menos un día del período.
 - Solo las novedades aprobadas se incluyen en el cálculo; las pendientes o rechazadas se excluyen con aviso.
 - Un período cerrado no permite registrar, editar, aprobar, rechazar ni recalcular.
-- Un conjunto de parámetros legales cargado para otro mes/año afecta solo a los períodos posteriores; el conjunto ya usado permanece bloqueado.
+- Los parámetros se resuelven por fecha desde el seed; tras cerrar, el snapshot congelado no cambia aunque después se agreguen valores con vigencia posterior.
 - Un trabajador con liquidaciones aprobadas o pagadas no se elimina; solo se da de baja lógica.
-- Visibilidad por rol: la jefatura ve datos básicos y gestiona novedades de su equipo (incluidas licencias médicas sin diagnóstico clínico), pero tiene ocultos/bloqueados contratos, sueldos base y liquidaciones; el Trabajador (activo o desvinculado) solo ve sus propias liquidaciones de períodos cerrados. Cada consulta sensible, acceso denegado y cambio de rol queda auditado.
+- Visibilidad por rol: la jefatura ve datos básicos y gestiona novedades de su equipo (incluidas licencias médicas sin diagnóstico clínico), sin sueldos base ni liquidaciones; el Trabajador ve 3 pestañas (Resumen con **Mi contrato** y **Mis vacaciones y cargas**, Planilla y liquidaciones, Vacaciones) y solo sus liquidaciones de períodos cerrados, históricas incluidas. Cada consulta sensible y acceso denegado queda auditado; el rol se elige al ingresar y, para usar otro rol, se cierra sesión y se ingresa de nuevo, sin auditoría de ingreso ni de salida.
+- El registro de asistencia (pestaña **Asistencia**) lo consultan administrador/a, analista y jefatura; el Trabajador no tiene acceso. Su exportación CSV se registra en la bitácora como `exportar`/`registro-asistencia`.
 
-### Validación de respaldo y restauración
+### Validación de carga del dataset de prueba (FR-060a)
 
-- Exporte el respaldo JSON y verifique que incluye `schemaVersion`, `exportedAt` y las tablas del espacio de trabajo (base y RR.HH., incluida auditoría). La exportación queda registrada en la bitácora.
-- Importe un respaldo válido y confirme que los datos operativos se restauran, que la importación queda registrada en la bitácora y que **no se sobrescriben ni eliminan** los registros previos de auditoría (solo inserción preservada).
-- Intente importar un JSON inválido y verifique que se rechaza sin alterar los datos existentes ni la bitácora.
-- Cancele la confirmación de restauración y verifique que no se escribe nada.
+- Use **Cargar/Restaurar Datos de Prueba** (oculto para roles distintos de administrador/a). El mensaje de confirmación es: `Esto reemplazará los datos de RR.HH. de ejemplo por el dataset de prueba, incluidos catálogos, contratos, liquidaciones y períodos, y reiniciará la bitácora de auditoría. ¿Continuar?`
+- Tras confirmar, verifique que quedan los períodos `2026-08` (cerrado con liquidaciones pagadas), `2026-09` (calculado) y `2026-10` (abierto), y que la bitácora se reinició. Esta es la única excepción a append-only.
+- Cancele la confirmación y verifique que no se escribe nada.
+- No hay exportación ni importación JSON: `src/backup.js` no existe y FR-060 está retirado.
 
 ### Registro de verificación
 
-Fecha: 2026-11-23.
+Fecha: 2026-11-29.
 
-- `npm run test:run`: 43 archivos y 339 pruebas aprobadas, incluyendo la suite
-  de integración de US5 sin cambios en su contrato DOM/CSS.
-- US5: desglose por línea, panel explicativo, snapshot legal congelado, líneas
-  manuales, modo de impresión limpia, cancelación de impresión y estados sin
-  impresión verificados por las pruebas de integración de liquidación.
-- US3: registro con privacidad, licencia médica sin datos clínicos, aprobación
-  y rechazo con motivo, reenvío, bloqueo por período cerrado, alcance de
-  Jefatura, cierre de período y cascada de baja verificados.
-- US4: caso de referencia con líquido `$1.272.908` y costo empleador
-  `$1.659.456`, redondeo por línea, parámetros versionados, cierre con snapshot
-  congelado, ciclo de vida y cálculo de 200 trabajadores en menos de un segundo
-  verificados.
-- US6: matriz de roles, datos sensibles, bitácora de solo inserción, auditoría
-  automática de consultas y cambios, y denegaciones auditadas verificadas.
-- La bitácora rechaza edición y eliminación; registra valores anteriores y nuevos
-  de campos no sensibles, y para montos, cuentas bancarias, cuotas sindicales y
-  demás datos sensibles guarda el campo cambiado y `[REDACTADO]` en lugar del contenido.
-- Clarificaciones 2026-11-08: sesión simulada, parámetros manuales, retención de
-  auditoría de 6 años y respaldo/restauración JSON reflejados en plan, research,
-  modelo de datos, contratos y este inicio rápido.
+- `npm run test:run`: 49 archivos y 407 pruebas aprobadas.
+- US5: desglose por línea, panel explicativo, snapshot legal congelado, líneas manuales, modo de impresión limpia, cancelación de impresión y estados sin impresión verificados por las pruebas de integración de liquidación.
+- US3: registro con privacidad, licencia médica sin datos clínicos, aprobación y rechazo con motivo, reenvío, bloqueo por período cerrado, alcance de Jefatura, cierre de período y cascada de baja verificados.
+- US4: cálculo proporcional sobre mes comercial de 30 días, redondeo por línea, parámetros vigentes por fecha, cierre con snapshot congelado, ciclo de vida y cálculo de 200 trabajadores en 10 s o menos (SC-023) verificados.
+- US6: matriz de roles, datos sensibles, bitácora de solo inserción con reinicio solo en seed, auditoría automática de consultas y cambios, y denegaciones auditadas verificadas.
+- La bitácora rechaza edición y eliminación; guarda nombres de campos en `camposModificados`, sin valores anteriores/nuevos ni marcas `[REDACTADO]`.
+- Clarificaciones 2026-11-29: sesión simulada con 4 credenciales demo, parámetros versionados por fecha, retención de auditoría de 6 años y control de dataset de prueba reflejados en plan, modelo de datos, contratos y este inicio rápido. Simulador, exportaciones contables/nómina y respaldo JSON quedan fuera de alcance.

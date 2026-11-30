@@ -38,8 +38,8 @@ function referencia() {
   });
 }
 
-describe('US15 - plan 002 reference case and line rounding', () => {
-  it('matches the reference liquidation to the peso', () => {
+describe('US4 - caso de referencia y redondeo por línea', () => {
+  it('coincide al peso con la liquidación de referencia', () => {
     const result = referencia();
 
     expect(result.bases.sueldoBase).toBe(1200000);
@@ -56,7 +56,7 @@ describe('US15 - plan 002 reference case and line rounding', () => {
     expect(result.costoEmpleador).toBe(1659456);
   });
 
-  it('reconciles employer contributions line by line', () => {
+  it('cuadra los aportes del empleador línea por línea', () => {
     const result = referencia();
     const afc = result.aportesEmpleador.find((row) => row.codigo === 'APORTE_EMP_AFC');
     const previsional = result.aportesEmpleador.find(
@@ -71,14 +71,14 @@ describe('US15 - plan 002 reference case and line rounding', () => {
     expect(result.totales.haberes + result.totalAportesEmpleador).toBe(result.costoEmpleador);
   });
 
-  it('uses half-up rounding for every line', () => {
+  it('redondea cada línea al entero más cercano (mitad hacia arriba)', () => {
     expect(redondearPeso(0.5)).toBe(1);
     expect(redondearPeso(1.5)).toBe(2);
     expect(redondearPeso(2.49)).toBe(2);
     expect(redondearPeso(-1.5)).toBe(-1);
   });
 
-  it('calculates 200 workers in under one second', () => {
+  it('calcula 200 trabajadores en menos de un segundo (motor)', () => {
     const started = performance.now();
     for (let index = 0; index < 200; index += 1) {
       calcularLiquidacionTrabajador({

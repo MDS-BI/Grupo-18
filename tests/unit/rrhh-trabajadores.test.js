@@ -92,7 +92,7 @@ function seedBusqueda() {
 }
 
 describe('US1 - catálogos base', () => {
-  it('rejects unknown catalog types and missing code or name', () => {
+  it('rechaza tipos de catálogo desconocidos y la falta de código o nombre', () => {
     const result = validarCatalogo({ tipo: 'turno', codigo: '', nombre: '' });
     expect(result.valid).toBe(false);
     expect(result.errors.tipo).toBeDefined();
@@ -100,7 +100,7 @@ describe('US1 - catálogos base', () => {
     expect(result.errors.nombre).toBeDefined();
   });
 
-  it('keeps codes unique per type but allows the same code across types', () => {
+  it('mantiene códigos únicos por tipo, pero permite repetirlos entre tipos', () => {
     crearCatalogo({ tipo: 'cargo', codigo: 'OPS', nombre: 'Operario' }, viewer);
     const duplicate = validarCatalogo({ tipo: 'cargo', codigo: 'ops', nombre: 'Otro operario' });
     expect(duplicate.valid).toBe(false);
@@ -114,7 +114,7 @@ describe('US1 - catálogos base', () => {
     expect(otherType.valid).toBe(true);
   });
 
-  it('creates, lists and logically deactivates catalogs', () => {
+  it('crea, lista y desactiva catálogos sin eliminarlos', () => {
     const { cargo, departamento } = seedCatalogos();
     expect(listCatalogos()).toHaveLength(3);
     expect(catalogosPorTipo('cargo').map((row) => row.id)).toEqual([cargo.id]);
@@ -125,7 +125,7 @@ describe('US1 - catálogos base', () => {
     expect(catalogosPorTipo('departamento')).toHaveLength(0);
   });
 
-  it('denies catalog management to roles without the permission', () => {
+  it('niega la gestión de catálogos a los roles sin permiso', () => {
     let error;
     try {
       crearCatalogo(
@@ -140,7 +140,7 @@ describe('US1 - catálogos base', () => {
 });
 
 describe('US1 - fichas de trabajadores', () => {
-  it('validates required fields, RUT, email and catalog references', () => {
+  it('valida campos obligatorios, RUT, correo y referencias a catálogos', () => {
     const result = validarTrabajador({
       name: '',
       code: '',
@@ -158,7 +158,7 @@ describe('US1 - fichas de trabajadores', () => {
     expect(result.errors.cargoId).toBeDefined();
   });
 
-  it('stores the RUT as the entity taxId and joins catalog labels', () => {
+  it('guarda el RUT como taxId y agrega los nombres de los catálogos', () => {
     const ids = seedCatalogos();
     const trabajador = crearTrabajador(workerPayload(ids), viewer);
 
@@ -173,7 +173,7 @@ describe('US1 - fichas de trabajadores', () => {
     expect(entity.taxId).toBe('12.345.678-5');
   });
 
-  it('filters names by prefix from the first character without crossing fields', () => {
+  it('filtra nombres por prefijo desde el primer carácter sin mezclar campos', () => {
     seedBusqueda();
 
     expect(listTrabajadores()).toHaveLength(3);
@@ -191,7 +191,7 @@ describe('US1 - fichas de trabajadores', () => {
     expect(nombres(buscarTrabajadores('contador', { criterio: 'nombre' }))).toEqual([]);
   });
 
-  it('filters RUT and code by prefix from the first character', () => {
+  it('filtra RUT y código por prefijo desde el primer carácter', () => {
     seedBusqueda();
 
     expect(nombres(buscarTrabajadores('1', { criterio: 'rut' }))).toEqual(['Ana Pérez']);
@@ -209,7 +209,7 @@ describe('US1 - fichas de trabajadores', () => {
     ]);
   });
 
-  it('filters cargo by catalog id with an empty option meaning no filter', () => {
+  it('filtra por cargo según el catálogo, y la opción vacía no filtra', () => {
     const { ids, otroCargo } = seedBusqueda();
 
     expect(nombres(listTrabajadores({ criterio: 'cargo', cargoId: otroCargo.id }))).toEqual([
@@ -222,7 +222,7 @@ describe('US1 - fichas de trabajadores', () => {
     expect(listTrabajadores({ criterio: 'cargo' })).toHaveLength(3);
   });
 
-  it('keeps the jefatura scope for every search criterion', () => {
+  it('mantiene el alcance de la jefatura en cada criterio de búsqueda', () => {
     const { ids, camila } = seedBusqueda();
     const jefatura = { role: 'jefatura', usuario: 'Jefatura A', equipo: [camila.entityId] };
 
@@ -240,7 +240,7 @@ describe('US1 - fichas de trabajadores', () => {
     ).toEqual([]);
   });
 
-  it('updates base data and the RRHH profile', () => {
+  it('actualiza los datos básicos y el perfil de RR.HH.', () => {
     const ids = seedCatalogos();
     const trabajador = crearTrabajador(workerPayload(ids), viewer);
     const nuevoCargo = crearCatalogo(
@@ -260,7 +260,7 @@ describe('US1 - fichas de trabajadores', () => {
     expect(getTrabajador(trabajador.entityId).name).toBe('Ana María Pérez');
   });
 
-  it('marks a worker as desvinculado without deleting history', () => {
+  it('marca a un trabajador como desvinculado sin borrar su historial', () => {
     const ids = seedCatalogos();
     const trabajador = crearTrabajador(workerPayload(ids), viewer);
 
@@ -271,7 +271,7 @@ describe('US1 - fichas de trabajadores', () => {
     expect(listTrabajadores({ incluirBaja: true })).toHaveLength(1);
   });
 
-  it('denies worker management to roles without the permission', () => {
+  it('niega la gestión de trabajadores a los roles sin permiso', () => {
     let error;
     try {
       crearTrabajador(

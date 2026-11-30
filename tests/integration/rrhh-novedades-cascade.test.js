@@ -65,8 +65,8 @@ afterEach(() => {
   dom.window.close();
 });
 
-describe('US14 - worker link and historical preservation', () => {
-  it('requires the novedad to reference an existing worker entity', () => {
+describe('US3 - vínculo con el trabajador y conservación del historial', () => {
+  it('exige que la novedad haga referencia a un trabajador existente', () => {
     const worker = seedWorker('Fabian Perez', 'TRAB-006', '12.345.678-5');
     seedContract(worker);
     expect(validarNovedad(novedad(worker), { entities: loadEntities() }).valid).toBe(true);
@@ -79,7 +79,7 @@ describe('US14 - worker link and historical preservation', () => {
     expect(invalid.errors.join(' ')).toMatch(/no existe/i);
   });
 
-  it('preserves the worker, documents, novedades and contracts after desvinculación', () => {
+  it('conserva al trabajador, sus documentos, novedades y contratos después de la desvinculación', () => {
     const worker = seedWorker('Gabriela Nunez', 'TRAB-007', '11.111.111-1');
     const contrato = seedContract(worker);
     addDocument({
@@ -106,7 +106,7 @@ describe('US14 - worker link and historical preservation', () => {
     expect(terminated.fechaTermino).toBe('2026-09-30');
   });
 
-  it('blocks desvinculación while the worker has pending novedades', () => {
+  it('bloquea la desvinculación mientras el trabajador tenga novedades pendientes', () => {
     const worker = seedWorker('Hugo Lara', 'TRAB-008', '22.222.222-2');
     seedContract(worker);
     crearNovedad(novedad(worker), analista);
@@ -118,7 +118,7 @@ describe('US14 - worker link and historical preservation', () => {
     expect(listNovedades({ trabajadorEntityId: worker.entityId })).toHaveLength(1);
   });
 
-  it('leaves direct reports without a jefatura', () => {
+  it('deja a los subordinados sin jefatura', () => {
     const jefe = seedWorker('Jefa Equipo', 'TRAB-009', '13.579.246-2');
     seedContract(jefe);
     const report = seedWorker('Reporte Directo', 'TRAB-010', '24.680.135-5');

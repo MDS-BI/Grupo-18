@@ -7,7 +7,12 @@ import {
   PERIODO_CERRADO,
   SEED_CLOSED_PERIOD_KEY,
   SEED_DATASET,
-  SEED_DISABLE_FLAG
+  SEED_DISABLE_FLAG,
+  SEED_LOADED_KEY,
+  SEED_VERSION,
+  SEED_VERSION_KEY,
+  datosPruebaDesactualizados,
+  versionDatosPrueba
 } from '../../src/rrhh/data/seed.js';
 import { contratosPorVencer } from '../../src/rrhh/utils/alertas-service.js';
 import {
@@ -46,7 +51,7 @@ describe('Datos de prueba RRHH', () => {
     expect(getSeedSummary()).toMatchObject({
       trabajadores: 12,
       contratos: 12,
-      novedades: 5,
+      novedades: 8,
       periodos: 3,
       liquidaciones: 20,
       catalogos: 13
@@ -165,5 +170,27 @@ describe('Datos de prueba RRHH', () => {
     expect(ensureClosedPeriodLiquidations()).toBe(true);
     expect(listLiquidacionesPeriodo(PERIODO_CERRADO)).toHaveLength(10);
     expect(ensureClosedPeriodLiquidations()).toBe(false);
+  });
+});
+
+describe('Versión de los datos de prueba', () => {
+  it('guarda la versión al cargar y no avisa si está al día', () => {
+    loadSeedData({ reset: true, mark: true });
+    expect(versionDatosPrueba()).toBe(SEED_VERSION);
+    expect(datosPruebaDesactualizados()).toBe(false);
+  });
+
+  it('detecta datos de una versión anterior o sin versión', () => {
+    loadSeedData({ reset: true, mark: true });
+    localStorage.setItem(SEED_VERSION_KEY, '2000-01-01');
+    expect(datosPruebaDesactualizados()).toBe(true);
+    localStorage.removeItem(SEED_VERSION_KEY);
+    expect(datosPruebaDesactualizados()).toBe(true);
+  });
+
+  it('no avisa cuando nunca se cargaron datos de prueba', () => {
+    localStorage.removeItem(SEED_LOADED_KEY);
+    localStorage.removeItem(SEED_VERSION_KEY);
+    expect(datosPruebaDesactualizados()).toBe(false);
   });
 });

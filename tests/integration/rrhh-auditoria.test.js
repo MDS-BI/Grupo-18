@@ -106,8 +106,8 @@ function calculate() {
   }).liquidaciones[0];
 }
 
-describe('US6 - automatic audit of sensitive consultations and changes', () => {
-  it('audits every creation and state change with actor, role, date and record', () => {
+describe('US6 - auditoría automática de consultas y cambios sensibles', () => {
+  it('audita cada creación y cambio de estado con actor, rol, fecha y registro', () => {
     const created = novedad();
     aprobarNovedad(created.id, jefatura);
     const liquidation = calculate();
@@ -158,7 +158,7 @@ describe('US6 - automatic audit of sensitive consultations and changes', () => {
     expect(closure.rol).toBe('jefatura');
   });
 
-  it('audits sensitive reads of salaries, bank accounts and union dues', () => {
+  it('audita las lecturas sensibles de sueldos, cuentas bancarias y cuotas sindicales', () => {
     setRole('auditor', { usuario: 'Auditora Interna' });
     for (const dataType of Object.values(SENSITIVE_DATA)) {
       auditarConsulta({
@@ -184,7 +184,7 @@ describe('US6 - automatic audit of sensitive consultations and changes', () => {
     }
   });
 
-  it('audits denied attempts without storing sensitive values', () => {
+  it('audita los intentos denegados sin guardar valores sensibles', () => {
     expect(() =>
       assertSensitiveAccess('jefatura', SENSITIVE_DATA.sueldos, {
         tabla: 'liquidaciones',
@@ -204,7 +204,7 @@ describe('US6 - automatic audit of sensitive consultations and changes', () => {
     expect(raw).not.toContain('Banco');
   });
 
-  it('rejects editing or deleting audit records', () => {
+  it('rechaza editar o eliminar registros de auditoría', () => {
     novedad();
     const before = localStorage.getItem(AUDITORIA_KEY);
     expect(() => editarAuditoria()).toThrow(/solo inserci/i);
@@ -212,7 +212,7 @@ describe('US6 - automatic audit of sensitive consultations and changes', () => {
     expect(localStorage.getItem(AUDITORIA_KEY)).toBe(before);
   });
 
-  it('renders the audit log for Auditoria and filters by table', () => {
+  it('muestra la bitácora en Auditoría y filtra por tabla', () => {
     const created = novedad();
     aprobarNovedad(created.id, jefatura);
     const liquidation = calculate();
@@ -240,7 +240,7 @@ describe('US6 - automatic audit of sensitive consultations and changes', () => {
     }
   });
 
-  it('denies the audit view to a role without permission', () => {
+  it('niega la vista de auditoría a un rol sin permiso', () => {
     renderAuditoriaView(root, {
       doc: document,
       viewer: { role: 'analista', usuario: 'Analista RRHH' }

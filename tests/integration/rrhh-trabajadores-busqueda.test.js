@@ -203,7 +203,7 @@ describe('Buscador de Trabajadores por criterio', () => {
     expect(nombresVisibles()).toEqual([]);
   });
 
-  it('paginates workers at 25 rows, preserves the search and resets on a new query', () => {
+  it('pagina los trabajadores en 25 filas, conserva la búsqueda y reinicia con una consulta nueva', () => {
     seedTrabajadoresPaginados();
     const pagination = qs('trabajadores-pagination');
     expect(pagination.tagName).toBe('NAV');

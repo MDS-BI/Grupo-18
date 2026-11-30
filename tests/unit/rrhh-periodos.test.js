@@ -52,8 +52,8 @@ afterEach(() => {
   store.clear();
 });
 
-describe('US14 - period model', () => {
-  it('builds and parses YYYY-MM identifiers', () => {
+describe('US4 - modelo del período', () => {
+  it('construye e interpreta identificadores AAAA-MM', () => {
     expect(periodoId(2026, 9)).toBe('2026-09');
     expect(periodoId(2026, 13)).toBeNull();
     expect(parsePeriodo('2026-09')).toEqual({ anio: 2026, mes: 9 });
@@ -61,7 +61,7 @@ describe('US14 - period model', () => {
     expect(parsePeriodo('septiembre')).toBeNull();
   });
 
-  it('derives the label and the full month range', () => {
+  it('obtiene la etiqueta y el rango completo del mes', () => {
     expect(etiquetaPeriodo('2026-02')).toContain('2026');
     expect(rangoPeriodo('2026-02')).toEqual({
       fechaInicio: '2026-02-01',
@@ -70,7 +70,7 @@ describe('US14 - period model', () => {
     expect(rangoPeriodo('2024-02').fechaFin).toBe('2024-02-29');
   });
 
-  it('creates a normalized open period', () => {
+  it('crea un período abierto normalizado', () => {
     const periodo = crearPeriodo({ anio: 2026, mes: 9 });
     expect(periodo.id).toBe('2026-09');
     expect(periodo.estado).toBe('abierto');
@@ -79,7 +79,7 @@ describe('US14 - period model', () => {
     expect(periodo.cerradoPor).toBeNull();
   });
 
-  it('validates required fields and closed-period ownership', () => {
+  it('valida los campos obligatorios y quién cerró el período', () => {
     expect(validarPeriodo(crearPeriodo({ id: '2026-09' })).valid).toBe(true);
     expect(validarPeriodo({ id: '2026-9' }).valid).toBe(false);
     expect(validarPeriodo({ id: '2026-09', anio: 2025 }).valid).toBe(false);
@@ -89,7 +89,7 @@ describe('US14 - period model', () => {
     expect(closed.errors.join(' ')).toMatch(/cerr/i);
   });
 
-  it('only allows valid lifecycle transitions', () => {
+  it('solo permite transiciones válidas del ciclo de vida', () => {
     expect(ESTADOS_PERIODO).toEqual(['abierto', 'calculado', 'cerrado']);
     expect(transicionPeriodoValida('abierto', 'calculado')).toBe(true);
     expect(transicionPeriodoValida('abierto', 'cerrado')).toBe(true);
@@ -97,7 +97,7 @@ describe('US14 - period model', () => {
     expect(transicionPeriodoValida('cerrado', 'abierto')).toBe(false);
   });
 
-  it('reports open/closed state and date containment', () => {
+  it('informa si está abierto o cerrado y si contiene una fecha', () => {
     expect(periodoAbierto(null)).toBe(true);
     expect(periodoAbierto({ estado: 'abierto' })).toBe(true);
     expect(periodoCerrado({ estado: 'cerrado' })).toBe(true);
@@ -106,8 +106,8 @@ describe('US14 - period model', () => {
   });
 });
 
-describe('US14 - period service, roles and read-only closure', () => {
-  it('opens periods and treats missing periods as editable', () => {
+describe('US4 - servicio de períodos, roles y cierre de solo lectura', () => {
+  it('abre períodos y trata los inexistentes como editables', () => {
     expect(puedeEditarEnPeriodo('2026-09')).toBe(true);
     const period = asegurarPeriodo('2026-09');
     expect(period.estado).toBe('abierto');
@@ -115,7 +115,7 @@ describe('US14 - period service, roles and read-only closure', () => {
     expect(() => assertPeriodoAbierto('2026-09')).not.toThrow();
   });
 
-  it('only allows Jefatura or Administrador to manage periods', () => {
+  it('solo permite a Jefatura o Administrador gestionar períodos', () => {
     expect(puedeGestionarPeriodo(jefatura)).toBe(true);
     expect(puedeGestionarPeriodo({ role: 'administrador' })).toBe(true);
     expect(puedeGestionarPeriodo(analista)).toBe(false);
@@ -123,14 +123,14 @@ describe('US14 - period service, roles and read-only closure', () => {
     expect(() => abrirPeriodo('2026-09', analista)).toThrow(PeriodoPermisoError);
   });
 
-  it('marks a period as calculated without closing it', () => {
+  it('marca un período como calculado sin cerrarlo', () => {
     abrirPeriodo('2026-09', jefatura);
     const calculated = marcarPeriodoCalculado('2026-09');
     expect(calculated.estado).toBe('calculado');
     expect(isPeriodoCerrado('2026-09')).toBe(false);
   });
 
-  it('closes a period, records the actor and freezes legal values', () => {
+  it('cierra un período, registra al actor y congela los valores legales', () => {
     abrirPeriodo('2026-09', jefatura);
     const closed = cerrarPeriodo('2026-09', jefatura);
 
@@ -147,7 +147,7 @@ describe('US14 - period service, roles and read-only closure', () => {
     expect(() => assertPeriodoAbierto('2026-09')).toThrow(PeriodoCerradoError);
   });
 
-  it('keeps a closed period strictly read-only', () => {
+  it('mantiene un período cerrado estrictamente en solo lectura', () => {
     abrirPeriodo('2026-09', jefatura);
     cerrarPeriodo('2026-09', jefatura);
 

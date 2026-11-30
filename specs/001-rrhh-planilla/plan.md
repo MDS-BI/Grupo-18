@@ -7,86 +7,114 @@
 
 ## Resumen
 
-Construir una aplicación web ligera con Vite para el módulo de Recursos Humanos y Planilla, con HTML, CSS y JavaScript vanilla y persistencia local en el navegador. La aplicación se presenta en modo **RR.HH.-only** (sin pantallas base genéricas del ERP en el flujo principal): tras **inicio de sesión con rol y clave demo** (ver `spec.md`), se muestra un **espacio de trabajo sin barra lateral**, con **pestañas superiores** (incl. **Resumen** con alertas de contratos por vencer y estado general del módulo) y las secciones de RR.HH. (Trabajadores, catálogos, contratos, novedades, períodos/planilla, liquidaciones, vacaciones, cargas familiares, simulador, reportes, exportaciones, parámetros legales, auditoría según permisos). El nombre del módulo, las etiquetas y los datos de la empresa emisora se declaran en `src/module-config.js`. Ñande
+Construir una aplicación web ligera con Vite para el módulo de Recursos Humanos y Planilla, con HTML, CSS y JavaScript vanilla y persistencia local en el navegador. La aplicación se presenta en modo **RR.HH.-only** (sin pantallas base genéricas del ERP en el flujo principal): tras **inicio de sesión con rol y clave demo** (ver `spec.md`), se muestra un **espacio de trabajo sin barra lateral**, con **pestañas superiores**: Resumen, Trabajadores, Contratos, Catálogos, Asistencia, Períodos, Planilla y liquidaciones, Vacaciones, Reportes y Auditoría según permisos. Simulador, exportaciones contables/nómina, formulario de parámetros y respaldo JSON están fuera de alcance. Las cargas familiares se gestionan dentro de la ficha del trabajador, sin apartado separado. El nombre del módulo, las etiquetas y los datos de la empresa emisora se declaran en `src/module-config.js`.
 
-### Cobertura del spec vigente (US1–US12, FR-040 a FR-107, SC-011 a SC-029)
+### Cobertura del spec vigente (US1–US8, US10 y US12; FR-040–FR-120 con retiros documentados)
 
-El plan cubre la especificación vigente completa:
+El plan cubre la especificación vigente de la versión de referencia. US9 y US11 se documentan como fuera de alcance; FR-060, FR-081, FR-095, FR-096 y FR-101–FR-104 están retirados.
 
 - **US1 – Fichas de trabajadores y catálogos (FR-061–FR-067 y reglas relacionadas)**: validación de RUT/correo/fechas, unicidad normalizada de RUT y código, catálogos (cargo, departamento, centro de costo) con crear/editar/ocultar/reactivar sin eliminación, estado laboral Activo/Desvinculado, desactivación irreversible que bloquea si hay novedades Pendientes, termina automáticamente el contrato vigente o vencido y deja al equipo de una jefatura desvinculada como "sin jefatura directa" (novedades pendientes a cargo del administrador/a), jefatura directa opcional (activa, no autoasignada) y auditoría de creación/actualización/desactivación de fichas y catálogos.
 - **US2 – Contratos y alertas (FR-068–FR-073)**: contratos con sueldo/jornada/tipo/vigencia, estados (vigente, vencido, terminado) e historial sin superposición, máximo un contrato vigente por Trabajador y vigencias sin solapamiento (puede no tener contratos), validación de sueldo mínimo y jornada máxima con parámetros legales, transiciones y restricciones (término de contratos vigentes o vencidos, sin eliminación lógica/física, cambios y renovaciones mediante nuevo registro), alertas de próximo vencimiento/vencido y obligación de contrato con vigencia en la fecha de la novedad o en el período de cálculo.
 - **US3 – Novedades y aprobación (FR-074–FR-078)**: tipos (horas extra, licencia médica, ausencia), asociación a trabajador/período activo, split atómico por meses, estados (pendiente, aprobada, rechazada, anulada), licencia médica sin diagnóstico clínico, bloqueo en períodos cerrados, segregación de funciones (jefatura no aprueba lo que registra; analista registra/ve pero no aprueba ni rechaza; solo Pendientes se editan/anulan y las Aprobadas/Rechazadas no se modifican), validación de superposición de licencias/ausencias, tope de horas extra con justificación escrita, motivo obligatorio de rechazo y auditoría.
-- **US4 – Períodos y cálculo (FR-079–FR-084)**: creación de período único con parámetros legales obligatorios (estado inicial abierto), cálculo con cualquier contrato cuya vigencia comprenda al menos un día del período (incluidos terminados/vencidos con vigencia en el período y cálculo proporcional) y novedades aprobadas, resumen de liquidaciones generadas y Trabajadores excluidos con motivo, estados Abierto/Calculado/Cerrado con recálculo idempotente y desactualización por cambios posteriores, cierre con congelamiento de parámetros y registro de quién/cuándo, prohibiciones de cierre/reapertura/modificación según reglas, y redondeo por línea al peso con totales por suma de líneas.
+- **US4 – Períodos y cálculo (FR-079–FR-084, FR-082 revisado)**: creación de período único, cálculo con cualquier contrato cuya vigencia comprenda al menos un día del período (incluidos terminados/vencidos con vigencia en el período y cálculo proporcional sobre mes comercial de 30 días) y novedades aprobadas, resumen de liquidaciones generadas y Trabajadores excluidos con motivo, estados Abierto/Calculado/Cerrado con recálculo idempotente, cierre con congelamiento del snapshot de parámetros y registro de quién/cuándo, sin campo `fechaPago` ni estado de desactualización (FR-081 retirado), y redondeo por línea al peso con totales por suma de líneas.
 - **US5 – Explicación e impresión de liquidaciones (FR-040–FR-050)**: explicación por línea (base, tasa/factor, fórmula, parámetro legal y vigencia) coherente con borrador/cerrado y valores congelados, indicación de carencia de fórmula/parámetro, comprobante imprimible/guardable en PDF (carta/A4, máximo dos páginas) sin mutar contenido, con datos requeridos (incluida identificación de la empresa emisora) y respeto de permisos.
-- **US6 – Seguridad, roles y gobierno de datos (FR-051–FR-060, FR-085–FR-087)**: sesión simulada con selector de rol (administrador/a de RR.HH., analista de remuneraciones, jefatura, Trabajador), permisos y visibilidad por rol (jefatura limitada a los datos básicos de su equipo: nombre, código, cargo, departamento, centro de costo y estado laboral), cambio de rol en sesión activa, denegación sin revelar contenido protegido, restricciones también para parámetros legales y respaldo, bitácora de auditoría de solo inserción con retención, filtros de consulta, registro de intentos denegados y respaldo/restauración JSON que preserva la auditoría previa.
+- **US6 – Seguridad, roles y gobierno de datos (FR-051–FR-060a, FR-085–FR-087, FR-117–FR-120)**: sesión simulada con credenciales demo (administrador/a, analista, jefatura, Trabajador), permisos y visibilidad por rol, rol elegido al ingresar y, para usar otro rol, cierre de sesión e ingreso de nuevo, denegación sin revelar contenido protegido, bitácora de auditoría de solo inserción con retención y reinicio explícito solo en la carga del dataset de prueba (FR-060a/DC-SPEC-002), sin auditoría de ingreso ni de salida, y exportación CSV de asistencia auditada (FR-117). La matriz declara 6 roles, pero solo hay 4 credenciales demo. No hay respaldo/restauración JSON (FR-060 retirado).
 - **US7 – Vacaciones y feriados (FR-088–FR-091)**: solicitudes de vacaciones en días hábiles, descuento de saldo y recálculo cuando se agrega un feriado en el rango, con auditoría.
 - **US8 – Cargas familiares y asignación familiar (FR-092–FR-094)**: cargas con RUT vigente único, aviso de edad límite y cálculo por tramos vigentes.
-- **US9 – Simulador de sueldo (FR-095–FR-096)**: simulaciones líquido↔bruto referenciales, sin crear ni modificar registros.
+- **US9 – Simulador de sueldo (FR-095–FR-096)**: **fuera de alcance** en la versión de referencia; no hay vista, servicios ni tareas ejecutables (T102–T107).
 - **US10 – Reportes de gestión y equidad salarial (FR-097–FR-100)**: reportes sobre períodos cerrados con ocultamiento de grupos pequeños y permisos por rol.
-- **US11 – Exportaciones contables y de pago (FR-101–FR-104)**: dos CSV desde períodos cerrados, con formato definido, validaciones de ficha y registro en bitácora.
-- **US12 – Parámetros legales (FR-105–FR-107)**: conjuntos completos por mes y año, bloqueados desde el primer uso y congelados en liquidaciones cerradas.
+- **US11 – Exportaciones contables y de pago (FR-101–FR-104)**: **fuera de alcance**; el único CSV es el registro de asistencia de US3 (FR-117). T097–T101 no se ejecutan.
+- **US12 – Parámetros legales (FR-105–FR-107)**: tramos y valores legales versionados por fecha en el dataset semilla, resueltos por `src/rrhh/utils/parametros-service.js` y congelados al cerrar el período; sin carga manual ni conjunto mensual independiente (T015/T063–T065 fuera de alcance).
 
 ### Módulo de Recursos Humanos y Planilla
 
 El código del módulo vive en `src/rrhh/` y su configuración en `src/module-config.js`; los Trabajadores se guardan en el almacenamiento común (`src/storage.js`) y las demás tablas usan el prefijo `erp_rrhh:*`. El detalle de atributos y relaciones se documenta en `specs/001-rrhh-planilla/data-model.md` (documento vigente).
 
-Incluye: fichas y catálogos; contratos con historial, vigencia y alertas; conjuntos completos de parámetros legales por mes y año, cargados manualmente y bloqueados desde el primer uso; períodos con apertura, cálculo y cierre; novedades con segregación de funciones y aprobación; motor de cálculo con líneas explicables y parámetros congelados al cierre; ciclo de vida de liquidaciones y comprobante imprimible; sesión simulada por rol; bitácora de auditoría de solo inserción; respaldo/restauración JSON; vacaciones y feriados; cargas familiares y asignación familiar; simulador de sueldo; reportes de gestión y equidad; y exportaciones CSV contable y de pago. El motor calcula, para cada trabajador con un contrato cuya vigencia comprenda al menos un día del período (incluidos terminados o vencidos con vigencia en el período), haberes/descuentos/impuestos y costo empleador de forma proporcional a los días naturales de vigencia, usando el conjunto de parámetros del mes y topes legales, conservando por línea base, tasa/fórmula y snapshot del parámetro aplicado; los totales se obtienen de líneas redondeadas al peso.
+Incluye: fichas y catálogos; contratos con historial, vigencia y alertas; parámetros legales versionados por fecha; períodos con apertura, cálculo y cierre; novedades con segregación de funciones y aprobación; motor de cálculo con líneas explicables y snapshot congelado al cierre; ciclo de vida de liquidaciones y comprobante imprimible; sesión simulada por rol; bitácora de auditoría de solo inserción; exportación CSV de asistencia; vacaciones y feriados; cargas familiares y asignación familiar; y reportes de gestión y equidad. El motor calcula, para cada trabajador con un contrato cuya vigencia comprenda al menos un día del período, haberes/descuentos/impuestos y costo empleador de forma proporcional a los días naturales de vigencia sobre un mes comercial de 30 días (tope 30), conservando por línea base, tasa/fórmula y parámetro aplicado; los totales se obtienen de líneas redondeadas al peso.
 
 ## Clarificaciones y Decisiones
 
 **2026-11-08 (clarify inicial)**:
 - Entidades RR.HH. definidas en 001 con detalle en `specs/001-rrhh-planilla/data-model.md`.
-- Sesión simulada con selector de rol, sin autenticación real ni credenciales.
+- Sesión simulada con inicio de sesión con rol y clave demo, sin autenticación real.
 - Parámetros legales cargados manualmente como conjuntos completos por mes/año; sin integración externa de indicadores.
 - Bitácora conservada durante la relación laboral y 6 años después del término (Ley 21.719).
-- Respaldo/restauración completa en JSON para mitigar pérdida de datos locales.
+- Carga/restauración del dataset de prueba con confirmación explícita (FR-060a); reinicia la bitácora. No hay respaldo JSON (FR-060 retirado).
 
-**2026-11-16 (alineación con spec vigente, FR-040–FR-107, SC-011–SC-029)**:
-- **FR-085–FR-087 (US6)**: el plan incorpora explícitamente permisos detallados por rol (administrador/a de RR.HH., analista de remuneraciones, jefatura, Trabajador), cambio de rol en sesión activa con aplicación inmediata, reselección de representado cuando corresponda y registro en bitácora, y consulta de bitácora exclusiva del administrador/a de RR.HH.
-- **Bitácora inmutable y respaldo JSON (FR-056, FR-060)**: exportación e importación de respaldo se registran en la bitácora de auditoría. Al importar un respaldo, el sistema **nunca** sobrescribe ni elimina los registros previos de la bitácora (se preserva la trazabilidad de solo inserción); la restauración de datos operativos se realiza de forma controlada y validada sin comprometer la inmutabilidad histórica de auditoría.
-- **Visibilidad transversal por rol (US6, FR-048/FR-049/FR-052/FR-054)** en listados, detalles, búsquedas y vistas imprimibles: la jefatura ve de su equipo únicamente los datos básicos (nombre, código, cargo, departamento, centro de costo y estado laboral) y gestiona sus novedades (incluidas licencias médicas sin diagnóstico clínico), pudiendo aprobar/rechazar las que no haya registrado ella misma, pero tiene ocultos o bloqueados contratos, sueldos base y liquidaciones y no opera sobre Trabajadores ajenos a su equipo; el Trabajador (activo o desvinculado) solo accede a sus propias liquidaciones de períodos cerrados (históricas incluidas), sin operar otras funciones. Las restricciones se aplican en interfaz y capa de datos, también para la carga de parámetros legales y el respaldo, y las denegaciones no revelan contenido protegido.
-- **Auditoría y parámetros como núcleo fundacional (I6, FR-055/FR-056/FR-058/FR-079)**: el núcleo append-only de auditoría (`src/rrhh/seguridad/auditoria.js`), el esquema/validación (`src/rrhh/calculo/parametros.js`, T014) y la carga/selección/bloqueo de conjuntos completos por mes/año (`src/rrhh/calculo/parametros-mes.js`, T015) se implementan antes de las historias de usuario, porque US1–US4 y US12 los consumen. La auditoría rechaza edición/eliminación, aborta la operación si no puede escribirse y conserva 6 años; los parámetros permiten validar contratos desde US2 sin esperar a US4.
-- **2026-11-17 (alcance ampliado a US7–US12)**: se incorporan vacaciones, cargas familiares, simulador, reportes, exportaciones CSV y bloqueo de conjuntos de parámetros. El modelo de datos y el contrato de almacenamiento deben documentar estas entidades y el formato CSV antes de `/speckit.implement` (T108, T116).
+**2026-11-16/2026-11-29 (alineación con la versión de referencia)**:
+- **FR-085–FR-087 (US6)**: el plan incorpora explícitamente permisos detallados por rol (administrador/a de RR.HH., analista de remuneraciones, jefatura, Trabajador), rol elegido al ingresar y, para usar otro rol, cierre de sesión e ingreso de nuevo (`src/app.js:194`, `src/app.js:269`), sin cambio de rol en caliente ni reselección/autorregistro en bitácora (`src/rrhh/seguridad/session.js:89-105`), y consulta de bitácora exclusiva del administrador/a de RR.HH.
+- **Bitácora inmutable con excepción controlada (FR-056, FR-060a, DC-SPEC-002)**: la bitácora es append-only y rechaza edición/eliminación; solo `loadSeedData()` invoca `resetAuditoria()` al cargar/restaurar el dataset de prueba. No existe exportación/importación JSON (FR-060 retirado).
+- **Visibilidad transversal por rol (US6, FR-048/FR-049/FR-052/FR-054, FR-114/FR-115)**: la jefatura ve de su equipo datos básicos y gestiona novedades (incluidas licencias médicas sin diagnóstico), sin sueldos base ni liquidaciones; el Trabajador ve 3 pestañas (Resumen con Mi contrato y Mis vacaciones y cargas, Planilla y liquidaciones, Vacaciones) y solo sus liquidaciones de períodos cerrados, históricas incluidas. Las restricciones se aplican en interfaz y capa de datos; las denegaciones no revelan contenido protegido. La matriz declara 6 roles, pero solo hay 4 credenciales demo.
+- **Auditoría y parámetros como núcleo fundacional (FR-055/FR-056/FR-058/FR-079)**: el núcleo append-only de auditoría (`src/rrhh/seguridad/auditoria.js`), el esquema/validación (`src/rrhh/calculo/parametros.js`, T014) y la resolución por fecha (`src/rrhh/utils/parametros-service.js`, T062) se implementan antes de las historias de usuario. No hay `parametros-mes.js` ni formulario de parámetros (T015/T063–T065 fuera de alcance).
+- **2026-11-17/2026-11-29 (alcance real)**: se incorporan vacaciones, cargas familiares, reportes y las actualizaciones FR-108–FR-120. Simulador, exportaciones contables/nómina y respaldo JSON quedan documentados como fuera de alcance; no se documentan formatos CSV contables ni entidades inexistentes.
 
 ## Contexto Técnico
 
 **Lenguaje/Versión**: JavaScript (ES2022), HTML, CSS  
 **Dependencias Principales**: Vite, sin framework de interfaz pesado  
-**Almacenamiento**: localStorage del navegador para una instancia de espacio único, con exportación e importación completa en JSON para respaldo y restauración (FR-060)  
+**Almacenamiento**: localStorage del navegador para una instancia de espacio único; control disponible: carga/restauración del dataset de prueba (FR-060a). No hay exportación/importación JSON (FR-060 retirado).
 **Pruebas**: Vitest con jsdom para pruebas unitarias y de interacción  
 **Plataforma Objetivo**: Navegadores modernos de escritorio y móviles  
 **Tipo de Proyecto**: Aplicación web  
-**Objetivos de Rendimiento**: explicación por línea <1 s (SC-011); comprobante PDF <30 s (SC-012); cálculo de un período de hasta 500 trabajadores en 10 s o menos (SC-023); auditoría reconstruible en <5 min (SC-020); respaldo exportable y restaurable en <5 min (SC-022); y pruebas de acceso con al menos 95% de cumplimiento (SC-021)
-**Restricciones**: Huella mínima de librerías, despliegue simple, sin backend requerido; sesión simulada con selector de rol (sin autenticación real ni credenciales); conjuntos completos de parámetros legales cargados manualmente por mes/año; bitácora de solo inserción conservada durante la relación laboral y 6 años después del término; respaldo/restauración JSON sin sobrescribir ni eliminar registros previos de auditoría; configuración del módulo centralizada en `src/module-config.js`
-**Escala/Alcance**: módulo de RR.HH. y Planilla (US1–US12) para 1 empresa, hasta 500 trabajadores y 24 períodos de historia en el MVP
+**Objetivos de Rendimiento**: comprobante PDF <30 s (SC-012); cálculo de un período de hasta 200 trabajadores en 10 s o menos (SC-023 revisado); auditoría reconstruible en <5 min (SC-020); y pruebas de acceso con al menos 95% de cumplimiento (SC-021). SC-011 y SC-022 están retirados.
+**Restricciones**: Huella mínima de librerías, despliegue simple, sin backend requerido; sesión simulada con inicio de sesión con rol y clave demo (sin autenticación real); parámetros legales versionados por fecha en el dataset semilla; bitácora de solo inserción conservada durante la relación laboral y 6 años después del término, con reinicio solo en carga del dataset de prueba; configuración del módulo centralizada en `src/module-config.js`.
+**Escala/Alcance**: módulo de RR.HH. y Planilla (US1–US8, US10 y US12) para 1 empresa, hasta 200 trabajadores en la prueba de rendimiento y 24 períodos de historia en el MVP.
+
+## UI/Presentación
+
+Estado actual del workspace RR.HH.-only, derivado de `index.html`, `src/module-config.js` y `src/styles.css`.
+
+- **Arranque**: `index.html:209` carga `/src/main.js` como módulo (`<script type="module" src="/src/main.js">`). `src/main.js:1-5` importa `boot` desde `./app.js` e invoca `boot({ exclusive: true })` al cargar; el `catch` solo registra el error en consola. Sin esa invocación, la página queda en blanco.
+- **Orden de ejecución** (`src/app.js:328-353`): tras `clearCorruptedStorage()`, `boot()` espera `loadModuleConfig()` y delega en `initApp()`; este aplica la configuración del módulo (`setActiveConfig()`/`getConfig()`), el tema (`applyTheme()`), los datos de prueba (`ensureSeedOnFirstBoot()`), enlaza eventos (`bindEvents()`), consulta la sesión (`showConfigErrors()`, `updateUserBadge()`, `updateSeedControl()`, `getViewer()`) y dibuja la pantalla: sin rol, `showSection('login')`; con representado pendiente, `showRepresentadoScreen()`; en los demás casos, `showSection('rrhh')` y `renderRrhh('resumen')`.
+
+- **Acento y configuración**: `src/module-config.js:34` define `theme.accentColor: '#0f766e'`; `src/module-config.js:35` fija `rrhh.label = 'RRHH / Planilla'`, `roleSelector: true` y `only: true`.
+- **Puntos de corte responsive** declarados en `src/styles.css`:
+  - `max-width: 1020px`: `.management-grid` pasa a una sola columna (`src/styles.css:694`).
+  - `max-width: 900px`: `.rrhh-split` pasa a `minmax(0, 1fr)` (`src/styles.css:1067`).
+  - `max-width: 768px`: `.view-header` permite envoltura y `.hero-badge` puede romperse en varias líneas (`src/styles.css:700`).
+  - `max-width: 760px`: `.topbar` reduce padding, se oculta `.brand-tagline`, el workspace queda en `68px minmax(0, 1fr)`, `.nav-label` se oculta para lectores de pantalla, se oculta `.sidebar-footer`, `.main-content` usa `22px 16px 42px`, `.hero` pasa a columna y `.field-grid`, `.custom-fields` y `.search-results` pasan a una columna (`src/styles.css:713`).
+  - `max-width: 640px`: `.rrhh-worker-summary__header` pasa a columna y `table.rrhh-resumen-table th` usa `width: 50%` (`src/styles.css:1047`).
+  - `prefers-reduced-motion: reduce`: se anulan `transition` y `animation` en todos los elementos (`src/styles.css:767`).
+- **Host de impresión limpia**: `@media print` define `@page { size: letter portrait; margin: 8mm; }` (`src/styles.css:1547`). Con `body.print-clean`, `.print-clean .app-shell` se oculta y `#rrhh-print-host` se muestra como bloque a ancho completo sin padding/margen (`src/styles.css:1574-1589`). También se ocultan topbar, sidebar, navegación, pestañas, toolbar, acciones de fila, encabezados de sección, botones, campos de formulario, feedback de liquidaciones y lista de liquidaciones; los bloques `.liq-line`, `.liq-group`, `.liq-header`, `.liq-totals`, `.liq-explanation-body` y `.liq-meta-block` evitan cortes de página (`src/styles.css:1553-1655`).
+- **Vistas con paginación de 25 filas**: `src/rrhh/components/pagination.js:6` fija `PAGE_SIZE = 25`; `paginateRows()` rebanza las filas y `createPagination()` conserva el estado de búsqueda/filtro del llamador. Las vistas/componentes que la usan son:
+  - `src/rrhh/views/liquidaciones.js:103`
+  - `src/rrhh/views/auditoria.js:94`
+  - `src/rrhh/views/novedades.js:175`
+  - `src/rrhh/views/planilla.js:139`
+  - `src/rrhh/views/contratos-view.js:199`
+  - `src/rrhh/views/catalogos-view.js:272`
+  - `src/rrhh/views/trabajadores-view.js:193`
+  - `src/rrhh/views/vacaciones.js:241`
+  - `src/rrhh/components/registro-asistencia.js:141`
+  - El componente genera `<nav>` con `aria-label="Paginación de resultados"`, botones `Anterior`/`Siguiente` y estado accesible `Página ${page} de ${pages} · ${total} registro(s)` (`src/rrhh/components/pagination.js:18-21,54-59`).
 
 ## Verificación de la Constitución
 
 *COMPROBACIÓN: Debe pasar antes de la investigación de la Fase 0. Reverificar tras el diseño de la Fase 1.*
 
 - **I. Calidad y Mantenibilidad (PASS)**: estructura modular con separación de almacenamiento, dominio, cálculo, seguridad/auditoría y vistas; configuración centralizada; reglas de negocio y permisos encapsulados.
-- **II. Pruebas primero y Verificación (PENDIENTE)**: las tareas T020–T107 siguen el patrón pruebas antes que implementación para US1–US12; las aserciones de SC-011, SC-012, SC-020, SC-021, SC-022 y SC-023 están definidas en T109/T111/T115, y su ejecución queda para Phase 15.
+- **II. Pruebas primero y Verificación (PASS con alcance revisado)**: las tareas incluidas siguen el patrón pruebas antes que implementación; US9 y US11 están fuera de alcance. Las aserciones vigentes son SC-012, SC-020, SC-021 y SC-023 (revisado); SC-011, SC-022, SC-026 y SC-028 están retirados. `npm run test:run`: 49 archivos, 407 pruebas.
 - **III. Consistencia de Experiencia de Usuario (PASS)**: mensajes de validación, estados vacíos, estados de solo lectura/bloqueo, denegaciones sin revelar contenido y marco consistente **barra superior + pestañas superiores** (RR.HH.-only, sin barra lateral) en todas las pantallas, incluida la vista imprimible; los Casos Límite están declarados como comportamientos verificables.
-- **IV. Rendimiento y Fiabilidad (PENDIENTE)**: T111 define SC-011/012/023, T109 define SC-021 y T109/T115 definen SC-020/022; la ejecución de estas mediciones está pendiente en Phase 15.
-- **Quality Standards (PENDIENTE)**: documentación `docs/rrhh.md` (T108/T116), verificación de `lint`/`format:check` (T110) y checklist de release (T119) aún no ejecutados.
+- **IV. Rendimiento y Fiabilidad (PASS con alcance revisado)**: `tests/integration/rrhh-rendimiento.test.js` cubre SC-023 con hasta 200 trabajadores; T109/T111/T115 registran la verificación de SC-012/020/021. No se mide SC-011 ni SC-022.
+- **Quality Standards (verificado en `tasks.md`)**: documentación `docs/rrhh.md` y artefactos de `specs/001-rrhh-planilla/` alineados (T108/T116/T119). `npm run lint` y `npm run build` pasan; `npm run format:check` falla en `src/rrhh/views/trabajadores-view.js` y `tests/integration/rrhh-vacaciones-cargas-reportes.test.js` y se documenta como brecha conocida (T110). La verificación automatizada principal es `npm run test:run`.
 
-**Resultado**: PENDIENTE; no hay bloqueantes de diseño, pero persisten brechas de ejecución y documentación rastreadas en `tasks.md` (T108, T110, T111, T112, T119).
+**Resultado**: la versión de referencia está implementada y verificada; no hay bloqueantes de diseño. Brecha documentada: `format:check`. Las tareas fuera de alcance no deben ejecutarse.
 
 ## Fases de Diseño
 
 ### Fase 0: Investigación
 
-`research.md` consolida las decisiones técnicas: Vite con JavaScript vanilla, persistencia local y configuración centralizada del módulo; sesión simulada por rol; conjuntos completos de parámetros legales cargados manualmente por mes/año y bloqueados desde su primer uso; bitácora de solo inserción con retención; respaldo/restauración JSON; y la alineación 2026-11-16 (FR-085–FR-087, registro de export/import en bitácora, preservación de auditoría en importación, visibilidad transversal por rol, auditoría append-only y parámetros como núcleo fundacional). No quedan `NEEDS CLARIFICATION`.
+`research.md` conserva decisiones técnicas históricas: Vite con JavaScript vanilla, persistencia local y configuración centralizada del módulo, sesión simulada por rol, bitácora de solo inserción con retención. Las decisiones de respaldo JSON, conjuntos manuales por mes/año, simulador y exportaciones contables quedan fuera de la versión de referencia; no se regenera `research.md`.
 
 ### Fase 1: Modelo de Datos, Contratos e Inicio Rápido
 
-- `data-model.md`: modelo del módulo RR.HH. (Trabajador, Catálogo, Contrato, Novedad, Período, conjuntos de parámetros, tramos, conceptos, líneas, auditoría, vacaciones, feriados, cargas, solicitudes, exportaciones y reportes) alineado a US1–US12 y FR-040–FR-107.
-- `contracts/`: contratos de almacenamiento y operaciones (incl. respaldo/restauración, reglas de auditoría/visibilidad y formato de exportación CSV) coherentes con FR-056, FR-060, FR-101–FR-104 y permisos por rol.
-- `quickstart.md`: escenarios de validación end-to-end del módulo de RR.HH., incluyendo sesión simulada, conjuntos de parámetros, permisos/visibilidad por rol (jefatura y trabajador activo/desvinculado), bitácora inmutable, respaldo/restauración sin sobrescribir auditoría previa, vacaciones, cargas, simulador, reportes y exportaciones CSV.
+- `data-model.md`: modelo del módulo RR.HH. (Trabajador, Catálogo, Contrato, Novedad, Período, tramos y parámetros vigentes por fecha, conceptos, líneas, auditoría, vacaciones, feriados, cargas, solicitudes, asistencia y reportes) alineado a US1–US8, US10 y US12 y a FR-040–FR-120 con retiros documentados.
+- `contracts/`: contrato de almacenamiento RR.HH. y contrato de exportación CSV de asistencia; reglas de auditoría/visibilidad por rol. No hay contrato de respaldo JSON ni de exportaciones contables/nómina.
+- `quickstart.md`: escenarios de validación end-to-end de la versión de referencia: sesión simulada, parámetros vigentes por fecha, permisos/visibilidad por rol, bitácora inmutable, carga/restauración del dataset de prueba (FR-060a), asistencia, vacaciones, cargas, reportes y liquidaciones.
 
 ### Fase 2: Núcleo Fundacional de Implementación
 
-Antes de las historias de usuario se implementan el núcleo append-only de auditoría (`src/rrhh/seguridad/auditoria.js`), el esquema y validación de parámetros (`src/rrhh/calculo/parametros.js`, T014) y la carga/selección/bloqueo de conjuntos completos por mes y año (`src/rrhh/calculo/parametros-mes.js`, T015). Esto garantiza que US1–US4 y US12 registren auditoría desde su primera operación sensible y que US2 valide sueldo mínimo y jornada máxima sin depender de la implementación de US4.
+Antes de las historias de usuario se implementan el núcleo append-only de auditoría (`src/rrhh/seguridad/auditoria.js`), el esquema/validación de parámetros (`src/rrhh/calculo/parametros.js`, T014) y la resolución por fecha (`src/rrhh/utils/parametros-service.js`, T062). No existe `parametros-mes.js` ni carga manual (T015/T063–T065 fuera de alcance).
 
 ## Estructura del Proyecto
 
@@ -94,44 +122,123 @@ Antes de las historias de usuario se implementan el núcleo append-only de audit
 
 ```text
 specs/001-rrhh-planilla/
-├── plan.md
+├── spec.md               (historias, requisitos y criterios)
+├── plan.md               (este plan)
 ├── research.md
 ├── data-model.md
 ├── quickstart.md
+├── design-system.md      (tokens, estructura de pantalla y componentes con valores concretos)
+├── test-plan.md          (catálogo de pruebas: 49 archivos y 407 casos)
+├── ui/                   (capturas de referencia de cada pantalla a 1280 px)
 ├── contracts/
 │   └── entity-storage.md
+├── checklists/
 └── tasks.md
 ```
 
 ### Código Fuente (raíz del repositorio)
 
+Cada archivo listado debe existir en una implementación regenerada; las pruebas que los ejercitan están en `test-plan.md` y el aspecto visual en `design-system.md`.
+
 ```text
+index.html                         (barra superior, inicio de sesión, selección de representado, pestañas y paneles de RR.HH.; carga /src/main.js)
+vitest.config.mjs                  (Vitest + jsdom, sin paralelismo entre archivos, setup común)
+eslint.config.js · .prettierrc.json (calidad: npm run lint y npm run format:check)
 src/
-├── main.js
-├── styles.css
-├── storage.js
-├── app.js
-├── module-config.js
-├── backup.js           (exportación/importación JSON; registra operación en bitácora y preserva auditoría previa)
+├── main.js                        (arranque: boot({ exclusive: true }))
+├── app.js                         (boot e initApp: tema, datos de prueba, inicio de sesión, representado y pestañas)
+├── module-config.js               (perfil del módulo: nombre, etiquetas, acento #0f766e, bloque rrhh y empresa emisora)
+├── storage.js                     (almacenamiento común en localStorage: fichas en erp_base_module:entities, validaciones)
+├── styles.css                     (hoja de estilos única; ver design-system.md)
 ├── utils/
-│   └── sanitize.js     (escape/sanitización de HTML de los textos libres de RR.HH.)
+│   └── format.js                  (formato de pesos chilenos, fechas y porcentajes; Apéndice B)
 ├── components/
-│   ├── shell.js        (marco: barra superior y barra lateral de RR.HH.)
-│   └── dashboard.js    (panel principal con alertas de RR.HH.)
-└── rrhh/               (módulo de RR.HH. y Planilla)
-    ├── calculo/        (motor puro, esquema de parámetros, conjuntos por mes/año, RUT y redondeo)
-    ├── components/     (trabajador, contrato, novedad, parámetros, línea explicativa, selector de rol)
-    ├── seguridad/      (roles, sesión/cambio de rol, permisos/visibilidad y auditoría append-only)
-    ├── utils/          (servicios de trabajadores/catálogos, contratos, novedades, períodos, liquidaciones y costo empleador)
-    └── views/          (trabajadores, catálogos, contratos, novedades, períodos/planilla, liquidaciones/impresión, parámetros, auditoría y router)
+│   └── shell.js                   (marca, monograma del logo e identidad de la barra superior)
+└── rrhh/
+    ├── storage-rrhh.js            (tablas erp_rrhh:<tabla>: leer, insertar, actualizar, eliminar)
+    ├── calculo/
+    │   ├── README.md              (notas del motor)
+    │   ├── motor.js               (motor puro de planilla, pasos 1–14, incluida la asignación familiar)
+    │   ├── parametros.js          (parámetros legales y tramos de impuesto y de asignación familiar por vigencia)
+    │   ├── estadisticas.js        (mediana, variación y brecha porcentual para reportes)
+    │   └── rut.js                 (RUT chileno: limpieza, dígito verificador módulo 11, formato)
+    ├── data/
+    │   └── seed.js                (datos de prueba: 12 trabajadores, contratos, novedades, períodos, liquidaciones, feriados, cargas y vacaciones)
+    ├── seguridad/
+    │   ├── auth.js                (claves demo y autenticación simulada en sessionStorage)
+    │   ├── session.js             (sesión: rol, usuario, representado y equipo)
+    │   ├── roles.js               (matriz de permisos por rol)
+    │   ├── acceso-datos.js        (datos sensibles: enmascarado, acceso y consulta auditada)
+    │   └── auditoria.js           (bitácora de solo inserción)
+    ├── utils/
+    │   ├── trabajadores-service.js   (fichas, búsqueda, género sensible, desvinculación)
+    │   ├── catalogos-service.js      (cargos, departamentos y centros de costo)
+    │   ├── jefatura.js               (equipo de cada jefatura y jefatura directa)
+    │   ├── contratos-service.js      (contratos, vigencias, cambios de sueldo, término)
+    │   ├── alertas-service.js        (contratos por vencer y vencidos)
+    │   ├── novedades-data.js         (tipos, unidades, estados y validación de novedades)
+    │   ├── novedades-privacidad.js   (sin datos clínicos en licencias, Ley 21.719)
+    │   ├── novedades-aprobacion.js   (permisos y transiciones de aprobación)
+    │   ├── novedades-service.js      (registro por mes, superposición, licencias que continúan en meses futuros)
+    │   ├── asistencia-registro.js    (registro consultable de asistencia, totales y CSV)
+    │   ├── periodos.js               (modelo y rango de un período AAAA-MM)
+    │   ├── periodos-service.js       (abrir, cerrar y congelar períodos; sin períodos futuros a mano)
+    │   ├── parametros-service.js     (parámetros y tramos persistidos y vigentes por fecha)
+    │   ├── conceptos-service.js      (conceptos de remuneración y su sensibilidad)
+    │   ├── liquidacion-calculo.js    (cálculo de una liquidación con parámetros congelados)
+    │   ├── liquidacion-data.js       (líneas, totales, explicación de cada línea)
+    │   ├── liquidacion-estados.js    (ciclo de vida: borrador, calculada, aprobada, pagada, anulada)
+    │   ├── liquidacion-service.js    (cálculo masivo del período, guardado y cambios de estado)
+    │   ├── costo-empleador.js        (resumen de costo empleador)
+    │   ├── empresa.js                (datos de la empresa emisora del comprobante)
+    │   ├── fechas.js                 (fechas ISO: hoy local, sumar días/meses/años, meses completos)
+    │   ├── limites-fechas.js         (reglas de fechas con sentido para servicios y selectores)
+    │   ├── vacaciones-service.js     (saldo, días hábiles, solicitudes, aprobación, alertas)
+    │   ├── feriados-service.js       (calendario de feriados)
+    │   ├── cargas-service.js         (cargas familiares, edad límite, conteo para asignación)
+    │   ├── reportes-service.js       (dotación, costo, horas extra, ausentismo y brecha, ocultando grupos < 5)
+    │   └── resumen-metricas.js       (indicadores y series del Resumen)
+    ├── components/
+    │   ├── dom.js                 (helpers de DOM sin innerHTML)
+    │   ├── feedback.js            (errores junto a cada campo y aviso de resultado)
+    │   ├── form-panel.js          (panel lateral de formularios con aviso de cambios sin guardar)
+    │   ├── pagination.js          (paginación de 25 filas)
+    │   ├── tabla.js               (tabla accesible reutilizable)
+    │   ├── password-toggle.js     (mostrar u ocultar la clave)
+    │   ├── rol-switcher.js        (selección de representado para jefatura y trabajador)
+    │   ├── trabajador-form.js     (ficha del trabajador)
+    │   ├── cargas-ficha.js        (cargas familiares dentro de la ficha)
+    │   ├── contrato-form.js       (formulario de contrato)
+    │   ├── novedad-form.js        (formulario de novedad sin campos clínicos)
+    │   ├── novedad-list.js        (listado de novedades con aprobación y rechazo)
+    │   ├── registro-asistencia.js (registro de asistencia al final de la pestaña Asistencia)
+    │   ├── periodo-list.js        (listado de períodos con cierre)
+    │   ├── calculo-resumen.js     (resumen previo a confirmar el cálculo)
+    │   ├── graficos-resumen.js    (indicadores, barras, columnas y medidor del Resumen)
+    │   └── grafico-reporte.js     (gráfico de barras accesible de los reportes)
+    └── views/
+        ├── workspace.js           (controlador de pestañas por rol; "Planilla y liquidaciones" en una sola hoja)
+        ├── rrhh-router.js         (punto de entrada y etiquetas de pestañas)
+        ├── resumen-view.js        (Resumen por rol: indicadores, gráficos y alertas)
+        ├── trabajadores-view.js   (Trabajadores: tabla con cargas, ficha, desvinculación y resumen)
+        ├── catalogos-view.js      (Catálogos)
+        ├── contratos-view.js      (Contratos)
+        ├── novedades.js           (Asistencia)
+        ├── periodos.js            (Períodos)
+        ├── planilla.js            (cálculo de planilla, parte superior de la hoja)
+        ├── liquidaciones.js       (liquidaciones, parte inferior de la hoja)
+        ├── liquidacion.js         (detalle explicable e impresión de una liquidación)
+        ├── vacaciones.js          (Vacaciones y feriados)
+        ├── reportes.js            (Reportes)
+        └── auditoria.js           (Auditoría, solo administrador/a)
 
 tests/
-├── unit/               (cálculo, parámetros, RUT, contratos, novedades, estados, seguridad/auditoría, backup, sanitización)
-├── integration/        (flujos US1–US12, permisos/visibilidad, cierre, exportación CSV, respaldo/restauración, rendimiento 500)
-└── setup/
+├── setup/setup.js       (desactiva la carga automática de datos de prueba y prepara localStorage)
+├── unit/                (23 archivos; detalle en test-plan.md)
+└── integration/         (26 archivos; detalle en test-plan.md)
 ```
 
-**Decisión de Estructura**: aplicación Vite con módulos JavaScript y CSS separados, persistencia en localStorage y contrato de almacenamiento aislado. `module-config.js` centraliza la configuración del módulo (nombre, etiquetas y datos de la empresa emisora); el código de RR.HH. vive en `src/rrhh/`. `backup.js` implementa exportación/importación JSON validada; la importación restaura datos operativos de forma controlada pero **no sobrescribe ni elimina** la bitácora previa, y ambas operaciones quedan auditadas (FR-056, FR-060). `exportaciones-service.js` genera los dos CSV con formato definido en FR-101–FR-104 y consume `fechaPago` registrada en la entidad Período de T048 (FR-104). `src/rrhh/seguridad/auditoria.js` se implementa como núcleo fundacional (append-only, retención y aborto si falla la escritura); T014 define el esquema/validación en `src/rrhh/calculo/parametros.js` y T015 la carga/selección/bloqueo de conjuntos completos por mes/año en `src/rrhh/calculo/parametros-mes.js`; `src/rrhh/seguridad/` aplica sesión simulada, permisos/visibilidad por rol (FR-051–FR-054, FR-085–FR-087) y auditoría transversal.
+**Decisión de Estructura**: aplicación Vite con módulos JavaScript y CSS separados, persistencia en localStorage y contrato de almacenamiento aislado. `module-config.js` centraliza la configuración del módulo; el código de RR.HH. vive en `src/rrhh/`. No se crean `backup.js`, `utils/sanitize.js`, `calculo/parametros-mes.js`, simulador ni exportaciones contables: están fuera de alcance. Tampoco se crean los componentes genéricos del antiguo módulo base (formularios y listas de entidades y documentos, búsqueda genérica, campos personalizados ni panel genérico): se retiraron por no corresponder a RR.HH. y Planilla. Las cargas familiares se gestionan desde la ficha del trabajador (sin pestaña propia).
 
 ## Seguimiento de Complejidad
 
@@ -139,14 +246,14 @@ No se introdujeron violaciones de diseño. **Deuda explícita** rastreada:
 
 | Violación / Deuda | Por qué es necesaria | Alternativa simple rechazada | Mitigación |
 |---|---|---|---|
-| Documentación `docs/rrhh.md` pendiente | Quality Standards exige documentar comportamiento, configuración y contratos antes de release | Publicar sin documentación | Completar antes de la release con T108/T116/T119 |
-| Aserciones de SC-011, SC-012, SC-020, SC-021, SC-022 y SC-023 pendientes de ejecución | Los umbrales declarados deben verificarse, no solo implementarse | Asumir cumplimiento sin medición | Ejecutar T109/T111/T115 en Phase 15 |
+| Documentación `docs/rrhh.md` y artefactos de `specs/001-rrhh-planilla/` pendientes | Quality Standards exige documentar comportamiento, configuración y contratos antes de release | Publicar sin documentación | Alineados en esta revisión (T108/T116/T119) |
+| Aserciones de SC-011, SC-022 y SC-028 pendientes | Los umbrales retirados no deben verificarse | Medir requisitos fuera de alcance | SC-012/020/021/023 verificados en T109/T111/T115 |
 
 ---
 
 ## Apéndice A — Diseño original del módulo RR.HH.
 
-Contenido incorporado desde `specs/000-rrhh-planilla/plan.md` al unificar la documentación del módulo en esta carpeta. Es material de referencia histórica del diseño de RR.HH.; en caso de discrepancia prevalecen el cuerpo principal de este plan y [`spec.md`](spec.md). Las rutas se actualizaron a `specs/001-rrhh-planilla/`.
+Contenido incorporado desde `specs/000-rrhh-planilla/plan.md` al unificar la documentación del módulo en esta carpeta. Es material de referencia histórica del diseño de RR.HH.; en caso de discrepancia prevalecen el cuerpo principal de este plan y [`spec.md`](spec.md). Las rutas se actualizaron a `specs/001-rrhh-planilla/`. Los elementos marcados históricamente (simulador, exportaciones contables/nómina, conjuntos de parámetros cargados manualmente y respaldo JSON) **no pertenecen a la versión de referencia** y no deben reimplementarse.
 
 ### A.1 Problema y propuesta de valor
 
@@ -184,28 +291,28 @@ El formato exigido (página principal, acciones/menús/herramientas, documentaci
 - **Acciones rápidas**: Nuevo trabajador · Registrar novedad · Calcular período · Ver liquidaciones · Buscar trabajador.
 - **Alertas**: período abierto con novedades sin aprobar · trabajadores sin contrato vigente · parámetro legal sin vigencia para el período.
 
-#### A.3.2 Menú lateral
+#### A.3.2 Navegación por pestañas superiores
 
-`Panel` · `Trabajadores` · `Contratos` · `Novedades` · `Planilla` (períodos y liquidaciones) · `Reportes` · `Configuración` (catálogos y parámetros legales) · `Auditoría`.
+`Panel` · `Trabajadores` · `Contratos` · `Catálogos` · `Asistencia` · `Períodos` · `Planilla y liquidaciones` · `Vacaciones` · `Reportes` · `Auditoría` (según permisos). `Planilla` es alias de `liquidaciones`. Las pestañas de simulador, parámetros y exportaciones son históricas y no existen.
 
 #### A.3.3 Herramientas clave
 
 | Herramienta | Descripción |
 |---|---|
-| Asistente de cálculo del período | Valida requisitos (contratos vigentes, novedades aprobadas, parámetros vigentes), calcula todas las liquidaciones y muestra un resumen antes de confirmar |
+| Asistente de cálculo del período | Valida novedades aprobadas y parámetros vigentes, calcula todas las liquidaciones y muestra un resumen antes de confirmar |
 | Vista "¿de dónde sale este monto?" | Cada línea de la liquidación muestra su base, su tasa o fórmula y el parámetro legal usado |
-| Simulador de sueldo | Calcula líquido ↔ bruto para una oferta laboral sin guardar datos |
+| Simulador de sueldo | **Histórico / fuera de alcance**: no existe en la versión de referencia (FR-095/FR-096 retirados) |
 | Validador de RUT | Comprueba el dígito verificador al ingresar el RUT |
 | Selector de rol | Cambia entre roles para mostrar qué datos ve cada uno (MVP simulado) |
 
 ### A.4 Método de cálculo (motor de planilla)
 
-Para cada trabajador con contrato vigente en el período, usando días naturales del mes (p. ej., 31 en enero; ver FR-080 y el caso `17/31` de US4):
+Para cada trabajador con contrato cuya vigencia comprenda al menos un día del período, usando el mes comercial de 30 días del motor (`days / 30`, tope 30; ver FR-082 revisado):
 
 | Paso | Cálculo | Parámetro / tabla |
 |---|---|---|
-| 1 | Sueldo proporcional = sueldoBase × díasTrabajados / díasNaturalesDelMes | CONTRATO, NOVEDAD (licencias y ausencias restan días) |
-| 2 | Valor hora extra = sueldoBase / díasNaturalesDelMes × 7 / jornadaSemanal × 1,5 | JORNADA, RECARGO_HORA_EXTRA |
+| 1 | Sueldo proporcional = sueldoBase × díasTrabajados / 30 (tope 30) | CONTRATO, NOVEDAD (licencias y ausencias restan días) |
+| 2 | Valor hora extra = sueldoBase / 30 × 7 / jornadaSemanal × 1,5 | JORNADA, RECARGO_HORA_EXTRA |
 | 3 | Gratificación (art. 50) = mín(25 % × haberes imponibles; 4,75 × IMM / 12) | TOPE_GRATIF_ANUAL_IMM, IMM |
 | 4 | Total imponible = sueldo + horas extra + gratificación + bonos imponibles | CONCEPTO.imponible |
 | 5 | Base de cotización = mín(imponible; 90 UF) — seguro de cesantía: mín(imponible; 135,2 UF) | TOPE_IMPONIBLE_*, valorUF del período |
@@ -219,7 +326,7 @@ Para cada trabajador con contrato vigente en el período, usando días naturales
 | 13 | Aportes del empleador = cesantía (2,4 % / 3,0 %) + aporte previsional de la reforma (3,5 % desde agosto 2026) + mutual | APORTE_EMP_*, MUTUAL |
 | 14 | Costo empleador = haberes + aportes | — |
 
-**Caso de prueba histórico — recalcular con días naturales antes de usarlo en T044/T049**. Contrato indefinido, sueldo base $1.200.000, jornada de 42 h, 5 horas extra, colación $50.000, movilización $40.000, AFP con comisión de 1,27 % (ejemplo), FONASA, IMM $553.553, UTM $71.649:
+**Caso de prueba histórico — no usar sin recalcular con mes comercial de 30 días en T044/T049**. Contrato indefinido, sueldo base $1.200.000, jornada de 42 h, 5 horas extra, colación $50.000, movilización $40.000, AFP con comisión de 1,27 % (ejemplo), FONASA, IMM $553.553, UTM $71.649:
 
 | Concepto | Monto |
 |---|---|
@@ -245,11 +352,11 @@ Reglas de redondeo: cada línea se redondea al peso, y los totales se obtienen s
 
 | Módulo | Qué entrega RR.HH. | Llave compartida |
 |---|---|---|
-| Contabilidad | Asiento de remuneraciones del período: Σ montos por `cuentaContable` × `centroCosto` | `DEPARTAMENTO.centroCosto`, `CONCEPTO.cuentaContable` |
-| Finanzas / Tesorería | Nómina de pago (`nomina_pago_YYYYMM.csv`): trabajador, banco, cuenta, líquido, fecha de pago | `entity_id`, `PERIODO.fechaPago`, ficha `banco`/`numeroCuenta` |
+| Contabilidad | **Fuera de alcance**: no se genera asiento contable ni CSV contable (FR-101–FR-104 retirados) | — |
+| Finanzas / Tesorería | **Fuera de alcance**: no se genera nómina de pago ni se usa `PERIODO.fechaPago` (FR-104 retirado) | — |
 | Proyectos / Control de gestión | Costo empleador por centro de costo y por período | `centroCosto` |
 
-El formato exacto se define en FR-101–FR-104 y en `contracts/entity-storage.md` (sección “Contrato de Exportación CSV”), y se coordina con los grupos de esos módulos.
+Los únicos formatos CSV vigentes son el registro de asistencia de US3 (`registro_asistencia_YYYY-MM-DD.csv`, FR-117) y los reportes exportables definidos en `spec.md`; no hay contrato de exportación contable/nómina.
 
 ### A.6 Riesgos de datos y sesgos
 
@@ -263,7 +370,7 @@ El formato exacto se define en FR-101–FR-104 y en `contracts/entity-storage.md
 | Información en `localStorage` sin cifrar | El MVP usa **solo datos ficticios** (seed). Para producción se documenta la necesidad de servidor, cifrado y autenticación |
 | Uso de un dato para otra finalidad | Consentimiento por finalidad; `genero` se usa solo para reportes agregados de equidad |
 | Exceso de datos | Minimización: no se piden estado civil, religión, foto ni otros datos que no sirven para remunerar |
-| Cambios no autorizados | Bitácora de solo inserción que guarda qué campos cambiaron, sus valores anteriores y nuevos para campos no sensibles (datos sensibles como `[REDACTADO]`), quién y por qué |
+| Cambios no autorizados | Bitácora de solo inserción que guarda qué campos cambiaron (`camposModificados`), quién y cuándo; no almacena valores anterior/nuevo ni marcas `[REDACTADO]` |
 
 #### A.6.2 Sesgos
 
@@ -280,8 +387,8 @@ El formato exacto se define en FR-101–FR-104 y en `contracts/entity-storage.md
 
 | Riesgo | Mitigación |
 |---|---|
-| Errores de cálculo legal | Casos de prueba de referencia validados contra un simulador público de sueldo líquido; parámetros con fuente citada |
-| Parámetros que cambian durante el semestre (IMM en enero 2027, aporte del empleador) | Conjuntos completos por mes/año; pantalla para agregar un conjunto nuevo sin tocar código; el conjunto usado se bloquea |
+| Errores de cálculo legal | Casos de prueba de referencia en `tests/unit/` y `tests/integration/`; parámetros con fuente citada. El simulador público citado históricamente no está integrado |
+| Parámetros que cambian durante el semestre (IMM en enero 2027, aporte del empleador) | Valores y tramos versionados por fecha en `src/rrhh/data/seed.js`, resueltos por `parametros-service.js` y congelados al cerrar; sin pantalla de carga manual |
 | Alcance demasiado grande | P1 cerrado antes del 20-nov; P2 solo si P1 está probado |
 
 ### A.7 Cronograma y organización del grupo
@@ -317,3 +424,17 @@ Las decisiones se registran como *issues* de GitHub (una por decisión de diseñ
 ### A.9 Fuentes de los parámetros legales
 
 Ley 21.830 (ingreso mínimo), Superintendencia de Pensiones (tope imponible, reforma Ley 21.735), Ley 21.561 (jornada de 40 horas), Ley 21.719 (protección de datos personales), Código del Trabajo (arts. 19, 31, 32, 47, 50, 58, 159–161), SII (tramos del impuesto único). Los valores se verifican en Previred y el SII antes de la demo.
+
+## Apéndice B — Utilidades de formato (`src/utils/format.js`)
+
+Comportamiento vigente de las funciones puras de formato usadas por la interfaz:
+
+| Utilidad | Entrada | Salida / regla exacta |
+|---|---|---|
+| `formatMoney(value)` (`src/utils/format.js:2-9`) | `Number(value)` | Devuelve `—` si no es finito; redondea con `Math.round`, usa `-` delante de `$` para negativos, agrupa miles con `.` y devuelve `${sign}$${digits}` (p. ej., `$1.200.000`). |
+| `formatDate(value)` (`src/utils/format.js:12-18`) | ISO `YYYY-MM-DD`, `Date` u otro valor | Devuelve `—` para valores vacíos o no parseables; para `Date` usa `toISOString().slice(0, 10)`; para texto aplica `/^(\d{4})-(\d{2})-(\d{2})/` y devuelve `dd/mm/yyyy`. |
+| `trimDecimal(value)` (`src/utils/format.js:20-25`) | Número ya validado como finito | Aplica `toFixed(2)`, elimina ceros finales y reemplaza `.` por `,`; se usa internamente por porcentajes y factores. |
+| `formatPercent(value)` (`src/utils/format.js:28-32`) | Fracción, p. ej. `0.105` | Devuelve `—` si no es finito; multiplica por 100 y aplica `trimDecimal`, p. ej. `10,5%`. |
+| `formatFactor(value)` (`src/utils/format.js:35-39`) | Factor, p. ej. `1.5` | Devuelve `—` si no es finito; aplica `trimDecimal`, p. ej. `1,5`. |
+
+Estas utilidades no mutan los datos ni dependen de `Intl`; centralizan el formato chileno de moneda, fecha, porcentaje y factor para que tablas, liquidaciones y comprobantes imprimibles usen presentación consistente.
